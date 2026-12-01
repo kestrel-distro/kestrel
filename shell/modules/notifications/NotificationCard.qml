@@ -152,7 +152,9 @@ Rectangle {
 
     radius: card.unifiedFrame ? 0 : Theme.radiusWidget * card.us
     border.width: card.unifiedFrame ? 0 : Theme.borderWidth * card.us
-    border.color: Theme.outline
+    // The theme's popup hairline is its accent at 45%, not the neutral outline:
+    // a card that matched the bar's paper but not its accent read as foreign.
+    border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
     color: card.unifiedFrame ? "transparent" : Theme.surface
     implicitHeight: card.animatedImplicitHeight
 
