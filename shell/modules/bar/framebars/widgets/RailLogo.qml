@@ -22,8 +22,8 @@ Item {
 
     // Air on both sides of the centred mark, so the leading gap is half of it.
     // The hit target is still the whole item.
-    implicitWidth: markPx + 16 * factor
-    implicitHeight: markPx + 16 * factor
+    implicitWidth: markPx + 40 * factor
+    implicitHeight: markPx + 40 * factor
 
     SymbolIcon {
         anchors.centerIn: parent
