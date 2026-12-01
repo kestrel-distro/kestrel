@@ -106,7 +106,9 @@ config["themePalette"] = palette
 config["matchWallpaper"] = False
 # Every key the shell reads is written on a switch, so a theme can never be
 # half-applied over the previous one's leftovers.
-config["barStyle"] = "orpheus"
+# The painted frame scene owns the rail (and its input mask); loading a
+# folder bar beside it leaves the rail unreachable, so hover cannot reveal it.
+config["barStyle"] = "sumi"
 config["frameEnabled"] = True
 config["frameCorner"] = 0
 config["frameThickness"] = 0
@@ -122,7 +124,7 @@ rails["top"] = {
     "size": 26,
     "reveal": True,
     "start": ["logo", "workspaces"],
-    "center": ["indicators", "ocr", "clock", "keyboard", "weather", "updates"],
+    "center": ["indicators", "ocr", "clock", "weather", "updates"],
     "end": ["tray", "bluetooth", "music", "network", "audio-output", "cpu", "display", "battery"],
 }
 for edge, zones in (("left", ["top", "center", "bottom"]),

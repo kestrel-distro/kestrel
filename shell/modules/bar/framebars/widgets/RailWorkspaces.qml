@@ -123,7 +123,7 @@ Item {
 
                 readonly property bool isFocused: root.focusedId === modelData
                 readonly property bool isOccupied: root.occupied(modelData)
-                readonly property real size: 20
+                readonly property real size: 17
 
                 width: size
                 height: size
@@ -147,7 +147,7 @@ Item {
                         : chip.isOccupied ? Theme.onSurface : Theme.onSurfaceVariant
                     opacity: chip.isFocused || chip.isOccupied ? 1 : 0.6
                     font.family: Theme.fontPrimary
-                    font.pixelSize: 11
+                    font.pixelSize: 10
                     font.weight: chip.isFocused ? Font.DemiBold : Font.Normal
                 }
 
