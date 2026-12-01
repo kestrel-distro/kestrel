@@ -2260,7 +2260,8 @@ Singleton {
         JsonAdapter {
             id: brandAdapter
             property string markText: "力"
-            property string markImage: ""
+            // The bar's seal is the Kestrel bird, shipped with the shell.
+            property string markImage: "/usr/share/kestrel/shell/assets/kestrel-logo.png"
             property bool markTint: true
             property string name: "Ryoku"
         }
