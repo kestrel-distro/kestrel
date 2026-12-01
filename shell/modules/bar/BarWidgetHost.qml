@@ -40,6 +40,7 @@ Item {
         case "logo": return logoComponent;
         case "cpu": return cpuComponent;
         case "display": return displayComponent;
+        case "ocr": return ocrComponent;
         case "keyboard": return keyboardComponent;
         case "updates": return updatesComponent;
         case "weather": return weatherComponent;
@@ -47,7 +48,8 @@ Item {
         case "dnd":
         case "keep-awake":
         case "nightlight":
-        case "game-mode": return indicatorComponent;
+        case "game-mode":
+        case "recording": return indicatorComponent;
         case "clock": return clockComponent;
         case "workspaces": return workspacesComponent;
         case "tray": return trayComponent;
@@ -90,6 +92,7 @@ Item {
     Component { id: logoComponent; RailLogo { edge: root.edge; scale: root.scale } }
     Component { id: cpuComponent; RailCpu { edge: root.edge; scale: root.scale } }
     Component { id: displayComponent; RailDisplay { edge: root.edge; scale: root.scale } }
+    Component { id: ocrComponent; RailOcr { edge: root.edge; scale: root.scale } }
     Component { id: keyboardComponent; RailKeyboard { edge: root.edge; scale: root.scale } }
     Component { id: updatesComponent; RailUpdates { edge: root.edge; scale: root.scale } }
     Component { id: weatherComponent; RailWeather { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
@@ -99,7 +102,7 @@ Item {
         Row {
             spacing: 0
             Repeater {
-                model: ["dnd", "keep-awake", "nightlight", "game-mode"]
+                model: ["dnd", "keep-awake", "nightlight", "recording", "game-mode"]
                 RailIndicator { required property string modelData; edge: root.edge; scale: root.scale; indicatorId: modelData }
             }
         }

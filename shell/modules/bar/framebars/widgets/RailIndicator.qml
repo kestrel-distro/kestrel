@@ -19,6 +19,7 @@ Item {
         case "keep-awake": return Toggles.keepAwake;
         case "nightlight": return Toggles.nightOn;
         case "game-mode": return Toggles.gameMode;
+        case "recording": return Recorder.active;
         default: return false;
         }
     }
@@ -28,6 +29,7 @@ Item {
         case "keep-awake": return "eye";
         case "nightlight": return "nightlight";
         case "game-mode": return "video-display";
+        case "recording": return "record";
         default: return "";
         }
     }

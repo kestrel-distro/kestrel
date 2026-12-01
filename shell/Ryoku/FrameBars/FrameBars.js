@@ -51,7 +51,7 @@ function defaultConfig(menuCatalog) {
                 size: 34,
                 reveal: true,
                 start: ["logo", "workspaces"],
-                center: ["indicators", "clock", "keyboard", "weather", "updates"],
+                center: ["indicators", "ocr", "clock", "keyboard", "weather", "updates"],
                 end: ["tray", "bluetooth", "music", "network", "audio-output", "cpu", "display", "battery"]
             },
             left: { enabled: false, size: 48, reveal: true, top: [], center: [], bottom: [] },
