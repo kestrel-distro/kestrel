@@ -119,7 +119,7 @@ rails["top"] = {
     "enabled": True,
     "size": 34,
     "reveal": True,
-    "start": ["logo", "workspaces"],
+    "start": ["logo"],
     "center": ["clock", "sysmon"],
     "end": ["tray", "battery"],
 }

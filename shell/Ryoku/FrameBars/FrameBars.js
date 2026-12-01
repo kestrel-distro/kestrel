@@ -50,7 +50,7 @@ function defaultConfig(menuCatalog) {
                 enabled: true,
                 size: 34,
                 reveal: true,
-                start: ["logo", "workspaces"],
+                start: ["logo"],
                 center: ["music", "clock", "sysmon"],
                 end: ["tray", "network", "bluetooth", "audio-output", "battery"]
             },
