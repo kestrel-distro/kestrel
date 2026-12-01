@@ -32,6 +32,7 @@ Item {
 
     function componentFor(id) {
         switch (id) {
+        case "logo": return logoComponent;
         case "clock": return clockComponent;
         case "workspaces": return workspacesComponent;
         case "tray": return trayComponent;
@@ -71,6 +72,7 @@ Item {
         function onActionRequested(id) { root.actionRequested(id); }
     }
 
+    Component { id: logoComponent; RailLogo { edge: root.edge; scale: root.scale } }
     Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale } }
     Component { id: workspacesComponent; RailWorkspaces { edge: root.edge; scale: root.scale } }
     Component { id: trayComponent; RailTray { edge: root.edge; scale: root.scale } }
