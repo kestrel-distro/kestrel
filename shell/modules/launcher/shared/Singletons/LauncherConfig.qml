@@ -38,7 +38,7 @@ Singleton {
 
         JsonAdapter {
             id: adapter
-            property string variant: "hero"
+            property string variant: "kestrel"
             property real radius: 16
             property int bgBlur: 2
             property string weatherUnit: "auto"

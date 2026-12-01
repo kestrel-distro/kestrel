@@ -1,8 +1,18 @@
 {
   "version": 1,
-  "default": "hero",
-  "fallback": "okshell",
+  "default": "kestrel",
+  "fallback": "kestrel",
   "variants": [
+    {
+      "id": "kestrel",
+      "name": "Kestrel",
+      "description": "Plain search over the desktop entries, no module dependencies.",
+      "entrypoint": "variants/kestrel/Main.qml",
+      "preview": "variants/kestrel/Main.qml",
+      "capabilities": [
+        "results"
+      ]
+    },
     {
       "id": "main",
       "name": "Main",
