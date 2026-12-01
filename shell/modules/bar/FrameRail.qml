@@ -32,7 +32,7 @@ Item {
         : (rail.top || []).length + (rail.center || []).length + (rail.bottom || []).length
     readonly property real band: (itemCount > 0 ? rail.size : 0) * railScale
     // reveal_child = revealed || hovered (contract 02 sec 4).
-    readonly property bool shown: revealed || bandHover.hovered
+    readonly property bool shown: revealed || bandHover.hovered || stripHover.hovered
 
 
     // Inter-widget gap inside a zone, scaled with the band so a thin bar keeps
@@ -45,7 +45,10 @@ Item {
     Rectangle {
         anchors.fill: parent
         z: -1
-        visible: root.band > 0
+        // The band hides with the widgets: a revealed-on-hover bar that keeps
+        // painting its surface while the content slides away reads as an empty
+        // strip rather than a hidden bar.
+        visible: root.band > 0 && root.shown
         color: Config.barBackground && Config.barBackground.length > 0
             ? Config.barBackground : Desk.Theme.surface
     }
@@ -68,6 +71,21 @@ Item {
     // Hover proximity over the band (only the edge strip is reachable while the
     // bar is hidden, since the overlay mask exposes just that 1px there).
     HoverHandler { id: bandHover }
+
+    // The reachable edge while the band is hidden: a hairline strip that keeps
+    // its own hover handler alive, so proximity can reveal a bar whose surface
+    // is not painted yet.
+    Item {
+        id: hoverStrip
+        z: 10
+        width: root.horizontal ? parent.width : 2
+        height: root.horizontal ? 2 : parent.height
+        anchors.top: root.edge === "top" ? parent.top : undefined
+        anchors.bottom: root.edge === "bottom" ? parent.bottom : undefined
+        anchors.left: root.edge === "left" ? parent.left : (root.horizontal ? parent.left : undefined)
+        anchors.right: root.edge === "right" ? parent.right : undefined
+        HoverHandler { id: stripHover }
+    }
 
     // Content slides off the screen edge when hidden and back in when shown;
     // the reveal envelope is the measured bar reveal (250 ms ease-out-cubic).
