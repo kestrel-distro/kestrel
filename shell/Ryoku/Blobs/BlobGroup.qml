@@ -10,4 +10,8 @@ QtObject {
     property real shadowStrength: 0
     property real shadowSize: 0
     property real radius: 0
+
+    // Popouts carry their content through this matrix; with no shader blob the
+    // shape is plain, so the identity keeps the transform well-defined.
+    readonly property matrix4x4 deformMatrix: Qt.matrix4x4()
 }

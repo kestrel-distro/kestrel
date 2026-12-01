@@ -34,8 +34,12 @@ Scope {
     // once both are read: a Store pick then loads first instead of after the
     // default.
     property var builtinCatalog: null
-    readonly property var catalog: builtinCatalog && LauncherProducts.ready
-        ? Catalog.withStore(builtinCatalog, LauncherProducts.rows, LauncherProducts.stateRoot)
+    // The products index is Ryoku's store; this image ships none, so the
+    // built-in entries are the catalog until a store index is actually read.
+    readonly property var catalog: builtinCatalog
+        ? (LauncherProducts.ready
+            ? Catalog.withStore(builtinCatalog, LauncherProducts.rows, LauncherProducts.stateRoot)
+            : builtinCatalog)
         : null
     property string activeId: ""
     // The URL the active variant runs from: a Store update keeps the id and
