@@ -353,7 +353,7 @@ Singleton {
 
         JsonAdapter {
             id: adapter
-            // Kestrel ships Titan Black as the opening palette, so a fresh
+            // Kestrel ships Titan Dark as the opening palette, so a fresh
             // session paints the theme instead of the shell's neutral defaults
             // (which read as a light surface and flipped the clock's ink).
             property var themePalette: ({

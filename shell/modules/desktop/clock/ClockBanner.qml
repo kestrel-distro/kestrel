@@ -20,7 +20,7 @@ Item {
     property real s: 1
     // Kestrel port: the time and date take the theme's own text and accent
     // roles instead of a contrast colour computed on the wallpaper, so the
-    // clock is literally part of the palette (c8c8d4 on Titan Black, 23232e on
+    // clock is literally part of the palette (c8c8d4 on Titan Dark, 23232e on
     // Titan Light). A pinned per-widget colour still wins.
     readonly property bool pinned: face.inkColorA !== ""
     readonly property color ink: face.pinned ? Qt.color(face.inkColorA) : Theme.ink

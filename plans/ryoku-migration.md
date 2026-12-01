@@ -32,7 +32,7 @@ Status: in progress. Revision 2 — decisions taken.
   `mono-family`, `jp-family`; `Commons/Style.qml` parses them and exposes
   `Style.font.displayFamily/monoFamily/jpFamily`, falling back to the session
   font so a theme without fonts changes nothing.
-- `themes/titan-black`, `themes/titan-light`: section overrides
+- `themes/titan-dark`, `themes/titan-light`: section overrides
   (`shell.menu.toml`, `shell.launcher.toml`, `shell.popups.toml`,
   `shell.hyprland.toml`) giving both Titan themes a flat steel hairline, a
   paper scrim and the accent on the chosen row. The palettes already shipped;

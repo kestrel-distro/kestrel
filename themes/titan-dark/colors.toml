@@ -1,0 +1,74 @@
+mode = "dark"
+
+# Titan Dark — one authored palette, no derivation.
+# The flat keys below feed terminals, editors and the compositor. The
+# [palette] table is the shell's complete Material role set; the shell reads it
+# verbatim, so nothing falls back to a compiled default and the theme cannot
+# drift when the wallpaper changes.
+accent = "#5a9ebf"
+selection = "#1a1a2a"
+muted = "#454555"
+
+background = "#050508"
+dark_background = "#080810"
+darker_background = "#030305"
+lighter_background = "#141420"
+
+foreground = "#c8c8d4"
+dark_foreground = "#505060"
+light_foreground = "#e0e0ea"
+bright_foreground = "#e8e8f0"
+
+red = "#c05050"
+yellow = "#c0b878"
+orange = "#b87848"
+green = "#60a080"
+cyan = "#6ab0c8"
+blue = "#5a9ebf"
+
+# Shell surfaces
+bar_background = "#050508"
+clock_accent = "#7ac0d8"
+magenta = "#8070a0"
+brown = "#6a5848"
+
+bright_red = "#d06060"
+bright_yellow = "#d0c888"
+bright_green = "#70b090"
+bright_cyan = "#7ac0d8"
+bright_blue = "#6ab0cf"
+bright_magenta = "#9080b0"
+
+[palette]
+surface = "#050508"
+onSurface = "#c8c8d4"
+onSurfaceVariant = "#8a8aa0"
+surfaceVariant = "#141420"
+surfaceContainerLowest = "#030305"
+surfaceContainerLow = "#080810"
+surfaceContainer = "#141420"
+surfaceContainerHigh = "#1a1a2a"
+surfaceContainerHighest = "#242438"
+inverseSurface = "#e0e0ea"
+inverseOnSurface = "#050508"
+surfaceTint = "#5a9ebf"
+primary = "#5a9ebf"
+onPrimary = "#050508"
+primaryContainer = "#1a1a2a"
+onPrimaryContainer = "#c8c8d4"
+secondary = "#6ab0c8"
+onSecondary = "#050508"
+secondaryContainer = "#12202a"
+onSecondaryContainer = "#b6d8e4"
+tertiary = "#8070a0"
+onTertiary = "#050508"
+tertiaryContainer = "#1d1830"
+onTertiaryContainer = "#cfc4e8"
+error = "#c05050"
+onError = "#050508"
+errorContainer = "#2a1416"
+onErrorContainer = "#e8b8b8"
+outline = "#454555"
+outlineVariant = "#1a1a2a"
+shadow = "#000000"
+scrim = "#030305"

@@ -37,27 +37,63 @@ def pick(*names, fallback="#000000"):
             return value
     return fallback
 
-palette = {
-    "surface": pick("background", fallback="#050508"),
-    "surfaceContainerLowest": pick("darker_background", "background"),
-    "surfaceContainerLow": pick("lighter_background", "background"),
-    "surfaceContainer": pick("dark_background", "background"),
-    "surfaceContainerHigh": pick("selection", "lighter_background"),
-    "onSurface": pick("foreground", "light_foreground", fallback="#c8c8d4"),
-    "onSurfaceVariant": pick("muted", "dark_foreground", fallback="#454555"),
-    "primary": pick("accent", "blue", fallback="#5a9ebf"),
-    "onPrimary": pick("background"),
-    "primaryContainer": pick("selection", "lighter_background"),
-    "onPrimaryContainer": pick("foreground"),
-    "secondary": pick("cyan", "blue"),
-    "tertiary": pick("magenta", "blue"),
-    "outline": pick("muted", "dark_foreground"),
-    "outlineVariant": pick("selection", "muted"),
-    "error": pick("red", fallback="#c05050"),
-    "onError": pick("background"),
-    "inverseSurface": pick("light_foreground", "foreground"),
-    "inverseOnSurface": pick("background"),
-}
+# The complete Material role set the shell paints with. A theme that authors a
+# [palette] table owns every one of these outright; a theme that does not gets
+# them derived from its flat colours. The list is deliberately hardcoded: a
+# role missing from the written palette silently falls back to the shell's
+# compiled dark default, which is how a light theme ends up with black cards.
+ROLES = (
+    "surface", "surfaceVariant", "surfaceContainerLowest", "surfaceContainerLow",
+    "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest",
+    "onSurface", "onSurfaceVariant",
+    "inverseSurface", "inverseOnSurface", "surfaceTint",
+    "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
+    "secondary", "onSecondary", "secondaryContainer", "onSecondaryContainer",
+    "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer",
+    "error", "onError", "errorContainer", "onErrorContainer",
+    "outline", "outlineVariant", "shadow", "scrim",
+)
+
+authored = colors.get("palette")
+if isinstance(authored, dict) and all(
+    isinstance(authored.get(role), str) and authored.get(role) for role in ROLES
+):
+    palette = {role: authored[role] for role in ROLES}
+else:
+    palette = {
+        "surface": pick("background", fallback="#050508"),
+        "surfaceVariant": pick("dark_background", "lighter_background", "background"),
+        "surfaceContainerLowest": pick("darker_background", "background"),
+        "surfaceContainerLow": pick("lighter_background", "background"),
+        "surfaceContainer": pick("dark_background", "background"),
+        "surfaceContainerHigh": pick("selection", "lighter_background"),
+        "surfaceContainerHighest": pick("selection", "lighter_background"),
+        "surfaceTint": pick("accent", "blue", fallback="#5a9ebf"),
+        "onSurface": pick("foreground", "light_foreground", fallback="#c8c8d4"),
+        "onSurfaceVariant": pick("muted", "dark_foreground", fallback="#454555"),
+        "primary": pick("accent", "blue", fallback="#5a9ebf"),
+        "onPrimary": pick("background"),
+        "primaryContainer": pick("selection", "lighter_background"),
+        "onPrimaryContainer": pick("foreground"),
+        "secondary": pick("cyan", "blue"),
+        "onSecondary": pick("background"),
+        "secondaryContainer": pick("selection", "lighter_background"),
+        "onSecondaryContainer": pick("cyan", "foreground"),
+        "tertiary": pick("magenta", "blue"),
+        "onTertiary": pick("background"),
+        "tertiaryContainer": pick("selection", "lighter_background"),
+        "onTertiaryContainer": pick("magenta", "foreground"),
+        "outline": pick("muted", "dark_foreground"),
+        "outlineVariant": pick("selection", "muted"),
+        "error": pick("red", fallback="#c05050"),
+        "onError": pick("background"),
+        "errorContainer": pick("selection", "lighter_background"),
+        "onErrorContainer": pick("red", "foreground"),
+        "inverseSurface": pick("light_foreground", "foreground"),
+        "inverseOnSurface": pick("background"),
+        "shadow": "#000000",
+        "scrim": pick("darker_background", "background"),
+    }
 
 config = {}
 if config_path.exists():
@@ -127,6 +163,9 @@ for candidate in "$theme_dir"/backgrounds/*.jpg "$theme_dir"/backgrounds/*.jpeg 
   fi
 done
 if [[ -n $still ]]; then
-  mkdir -p "$(dirname "$SHELL_CONFIG")/ryoku"
-  printf '%s\n' "$still" >"$(dirname "$SHELL_CONFIG")/ryoku/wallpaper"
+  # Shell config dir, not a ryoku/ inside it: the FileView that paints this
+  # still reads <config>/ryoku/wallpaper, and a nested path left the desktop
+  # on the compile-time fallback background.
+  mkdir -p "$(dirname "$SHELL_CONFIG")"
+  printf '%s\n' "$still" >"$(dirname "$SHELL_CONFIG")/wallpaper"
 fi

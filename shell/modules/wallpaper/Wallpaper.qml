@@ -43,7 +43,7 @@ Item {
         const saved = stillText.trim();
         if (saved.length > 0)
             return saved;
-        return "/usr/share/kestrel/themes/titan-black/backgrounds/0-titan.jpg";
+        return "/usr/share/kestrel/themes/titan-dark/backgrounds/0-titan.jpg";
     }
     readonly property string wallpaperPath: frame.path.length > 0 ? frame.path : stillPath
     readonly property string wallpaperUrl: wallpaperPath.length > 0
