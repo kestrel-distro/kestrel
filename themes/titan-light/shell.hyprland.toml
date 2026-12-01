@@ -1,5 +1,5 @@
-# Titan: a flat steel border instead of a wallpaper gradient, so the
+# Titan: a flat oxblood border instead of a wallpaper gradient, so the
 # compositor edge reads as one hairline like the rest of the frame.
 [hyprland]
-active-border            = "#5a9ebf"
+active-border            = "#b04040"
 active-border-foreground = "#23232e"

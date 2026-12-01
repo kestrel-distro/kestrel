@@ -1,10 +1,12 @@
 mode = "light"
 
 # Titan Light — one authored palette, no derivation.
-# Paper is the surface, steel is the accent, oxblood is the error. Every role
+# Paper is the surface and oxblood is the accent: the clock's colon, the date
+# line and the calendar's today ring all read it. Steel is the quiet second
+# voice, used for borders that should not compete with the accent. Every role
 # below is light-on-light on purpose: a missing key would fall back to the
 # shell's compiled dark default and repaint part of the desktop black.
-accent = "#2f6f8f"
+accent = "#b04040"
 selection = "#d7dce6"
 muted = "#8a8a99"
 
@@ -27,7 +29,7 @@ blue = "#2f6f8f"
 
 # Shell surfaces
 bar_background = "#f4f5f7"
-clock_accent = "#2f6f8f"
+clock_accent = "#b04040"
 magenta = "#6a5a8a"
 brown = "#6a5848"
 
@@ -50,11 +52,11 @@ surfaceContainerHigh = "#e4e7ec"
 surfaceContainerHighest = "#dadde4"
 inverseSurface = "#23232e"
 inverseOnSurface = "#f4f5f7"
-surfaceTint = "#2f6f8f"
-primary = "#2f6f8f"
+surfaceTint = "#b04040"
+primary = "#b04040"
 onPrimary = "#ffffff"
-primaryContainer = "#d9e7ef"
-onPrimaryContainer = "#1b4a60"
+primaryContainer = "#f0dcdc"
+onPrimaryContainer = "#5a1414"
 secondary = "#3f7d95"
 onSecondary = "#ffffff"
 secondaryContainer = "#dcebf1"
