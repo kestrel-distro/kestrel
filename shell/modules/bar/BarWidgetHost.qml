@@ -49,7 +49,8 @@ Item {
         case "keep-awake":
         case "nightlight":
         case "game-mode":
-        case "recording": return indicatorComponent;
+        case "recording":
+        case "reminder": return indicatorComponent;
         case "clock": return clockComponent;
         case "workspaces": return workspacesComponent;
         case "tray": return trayComponent;
@@ -102,7 +103,7 @@ Item {
         Row {
             spacing: 0
             Repeater {
-                model: ["dnd", "keep-awake", "nightlight", "recording", "game-mode"]
+                model: ["dnd", "keep-awake", "nightlight", "recording", "reminder", "game-mode"]
                 RailIndicator { required property string modelData; edge: root.edge; scale: root.scale; indicatorId: modelData }
             }
         }

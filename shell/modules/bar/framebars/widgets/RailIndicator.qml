@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell.Io
 import "../../../../services"
 
 // One status flag on the rail, silent unless it is on: DND, keep-awake,
@@ -13,6 +14,36 @@ Item {
     required property real scale
     required property string indicatorId
 
+    // Pending reminders, read from the reminder CLI. Only the reminder flag
+    // polls; the other flags are plain service bindings.
+    property int reminderCount: 0
+
+    function readReminders(text) {
+        try {
+            const data = JSON.parse(String(text || "{}"));
+            root.reminderCount = Number(data.count || 0);
+        } catch (e) {
+            // Keep the last count.
+        }
+    }
+
+    Process {
+        id: reminders
+        command: ["kestrel-reminder", "show", "--json"]
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: root.readReminders(text)
+        }
+    }
+
+    Timer {
+        interval: 30000
+        running: root.indicatorId === "reminder"
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (!reminders.running) reminders.running = true
+    }
+
     readonly property bool on: {
         switch (indicatorId) {
         case "dnd": return Toggles.dnd;
@@ -20,6 +51,7 @@ Item {
         case "nightlight": return Toggles.nightOn;
         case "game-mode": return Toggles.gameMode;
         case "recording": return Recorder.active;
+        case "reminder": return root.reminderCount > 0;
         default: return false;
         }
     }
@@ -30,6 +62,7 @@ Item {
         case "nightlight": return "nightlight";
         case "game-mode": return "video-display";
         case "recording": return "record";
+        case "reminder": return "notification";
         default: return "";
         }
     }
