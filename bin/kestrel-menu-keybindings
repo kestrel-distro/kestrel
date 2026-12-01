@@ -2,6 +2,17 @@
 
 # kestrel:summary=Display Hyprland keybindings defined in your configuration using an interactive search menu.
 
+# A menu started from the shell's own IPC does not inherit Hyprland's
+# signature, and without it hyprctl reports no binds at all. Find the running
+# instance when the caller did not pass one.
+if [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  if [[ -d $runtime/hypr ]]; then
+    newest=$(find "$runtime/hypr" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+    [[ -n $newest ]] && export HYPRLAND_INSTANCE_SIGNATURE="$newest"
+  fi
+fi
+
 # Hyprland's Lua config provider currently reports Lua binds as dispatcher
 # __lua in `hyprctl binds`. Keep a lightweight source-derived cache so the
 # menu can still show and dispatch those bindings.
