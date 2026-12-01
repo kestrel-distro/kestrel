@@ -938,6 +938,13 @@ ShellRoot {
                 ShellState.requestSurfaceActive(id, undefined);
         }
         function closeSurface(mon: string, id: string): void { ShellState.closeSurface(id, mon); }
+        // `kestrel-shell shell toggle <id>` is what every keybind and CLI wrapper
+        // sends (the clipboard manager among them). The id carries a "kestrel."
+        // prefix; toggleSurface speaks the bare name.
+        function toggle(id: string): void {
+            const bare = String(id || "").replace(/^kestrel\./, "");
+            root.toggleSurface(bare);
+        }
         function keyringPrompt(payload: string): void {
             Keyring.apply(payload);
             ShellState.keyringPromptChanged(Keyring.promptId);

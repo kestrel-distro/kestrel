@@ -16,12 +16,13 @@ cfg="${cfg:-$root/shell}"
 group="${1:-}"
 verb="${2:-}"
 
+# Every surface toggle goes through openSurface: the shell resolves the id onto
+# its surface bus, so one mapping serves the launcher, the clipboard, the bar
+# toggle and the rest. Exiting 0 for "anything else" made SUPER+V a no-op.
 if [[ $group == "shell" && $verb == "toggle" ]]; then
-  target="${3:-}"
-  case "$target" in
-    *launcher*) exec quickshell -p "$cfg" ipc call shell openSurface "" launcher ;;
-    *) exit 0 ;;
-  esac
+  target="${3:-launcher}"
+  target="${target#kestrel.}"
+  exec quickshell -p "$cfg" ipc call shell openSurface "" "$target"
 fi
 
 exec quickshell -p "$cfg" ipc "$@"
