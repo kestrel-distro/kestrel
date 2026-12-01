@@ -102,7 +102,7 @@ fresh_home="$tmpdir/fresh-home"
 mkdir -p "$fresh_home"
 fresh_output=$(run_application_bindings "$fresh_home")
 grep -Fq $'SUPER + RETURN	Terminal' <<<"$fresh_output" || fail "default application bindings include essentials"
-grep -Fq $'SUPER + SHIFT + A	ChatGPT' <<<"$fresh_output" || fail "default application bindings include preinstalled web apps"
+! grep -Fq ChatGPT <<<"$fresh_output" || fail "the removed default web apps stay out of the bindings"
 pass "default application bindings load from package defaults"
 
 grep -F 'hl.dsp.send_key_state({ mods = mods, key = key, state = "down" })' "$ROOT/default/hypr/bindings/clipboard.lua" >/dev/null ||
@@ -124,18 +124,14 @@ mkdir -p "$removed_home/.local/state/kestrel"
 touch "$removed_home/.local/state/kestrel/preinstalls-removed"
 removed_output=$(run_application_bindings "$removed_home")
 grep -Fq $'SUPER + RETURN	Terminal' <<<"$removed_output" || fail "preinstall removal keeps essential bindings"
-if grep -Fq $'SUPER + SHIFT + A	ChatGPT' <<<"$removed_output"; then
-  fail "preinstall removal skips preinstalled web app bindings"
-fi
+! grep -Fq 'ChatGPT' <<<"$removed_output" || fail "preinstall removal leaves no web app bindings"
 pass "preinstall removal flag skips optional application bindings"
 
 variable_home="$tmpdir/variable-home"
 mkdir -p "$variable_home"
 variable_output=$(run_application_bindings "$variable_home" 'kestrel_preinstalled_bindings = false')
 grep -Fq $'SUPER + RETURN	Terminal' <<<"$variable_output" || fail "preinstalled binding variable keeps essential bindings"
-if grep -Fq $'SUPER + SHIFT + A	ChatGPT' <<<"$variable_output"; then
-  fail "preinstalled binding variable skips optional application bindings"
-fi
+! grep -Fq 'ChatGPT' <<<"$variable_output" || fail "preinstalled binding variable leaves no web app bindings"
 pass "preinstalled binding variable skips optional application bindings"
 
 no_bindings_home="$tmpdir/no-bindings-home"
