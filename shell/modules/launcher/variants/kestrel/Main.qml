@@ -130,7 +130,7 @@ Scope {
         implicitHeight: 420
         color: "transparent"
         WlrLayershell.namespace: "launcher"
-        WlrLayershell.keyboardFocus: root.shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: root.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         Rectangle {
             anchors.centerIn: parent
