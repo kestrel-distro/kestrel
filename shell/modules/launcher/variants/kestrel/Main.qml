@@ -31,9 +31,13 @@ Scope {
             : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "");
         query = "";
         cursor = 0;
-        menuPayload = readMenuRequest();
+        menuPayload = null;
         shown = true;
         field.forceActiveFocus();
+        // The request file is written just before this opens, so the cached
+        // contents are stale by definition: reload and switch modes when it
+        // arrives.
+        requestView.reload();
     }
 
     function hide() {
@@ -116,8 +120,9 @@ Scope {
     FileView {
         id: requestView
         path: root.requestPath
-        blockLoading: true
         printErrors: false
+        onLoaded: root.menuPayload = root.readMenuRequest()
+        onFileChanged: reload()
     }
 
     PanelWindow {
