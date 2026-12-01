@@ -2,7 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import "../../../../Ryoku/Ui/Singletons"
+// Theme lives in services, not in Ryoku.Ui.Singletons: importing only the
+// Ryoku singletons left `Theme` unresolved, so this component failed to load
+// and the whole logo zone quietly disappeared.
+import "../../../../services"
 
 // The Kestrel mark at the head of the bar. It draws the shipped bird, tinted
 // with the theme accent, and opens the launcher when clicked.
@@ -17,8 +20,8 @@ Item {
     readonly property real factor: (typeof scale === "number" && scale > 0) ? scale : 1
     readonly property real markPx: Math.max(14, 26 * factor)
 
-    implicitWidth: markPx + 6 * scale
-    implicitHeight: markPx + 6 * scale
+    implicitWidth: markPx + 6 * factor
+    implicitHeight: markPx + 6 * factor
 
     Image {
         id: bird

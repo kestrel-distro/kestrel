@@ -28,6 +28,11 @@ Item {
     // skip it entirely, so a self-hidden widget leaves no gap.
     implicitWidth: widgetLoader.item ? widgetLoader.item.implicitWidth : 0
     implicitHeight: widgetLoader.item ? widgetLoader.item.implicitHeight : 0
+    // A Row does not size its children: it lays them out at their `width`. With
+    // only implicit sizes set here every host kept the Item default of 0x0, so
+    // the Loader centred itself on a point and no rail widget was ever drawn.
+    width: implicitWidth
+    height: implicitHeight
     visible: widgetLoader.item ? widgetLoader.item.implicitWidth > 0 : false
 
     function componentFor(id) {
