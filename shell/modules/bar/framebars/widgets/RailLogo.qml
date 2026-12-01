@@ -12,7 +12,7 @@ Item {
     required property string edge
     required property real scale
 
-    readonly property real markPx: 22 * scale
+    readonly property real markPx: 40 * scale
 
     implicitWidth: markPx + 6 * scale
     implicitHeight: markPx + 6 * scale
