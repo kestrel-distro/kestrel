@@ -2,13 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-// Theme lives in services, not in Ryoku.Ui.Singletons: importing only the
-// Ryoku singletons left `Theme` unresolved, so this component failed to load
-// and the whole logo zone quietly disappeared.
 import "../../../../services"
+import "../../../../components"
 
-// The Kestrel mark at the head of the bar. It draws the shipped bird, tinted
-// with the theme accent, and opens the launcher when clicked.
+// The Kestrel mark at the head of the bar. It draws the shipped bird emblem
+// through SymbolIcon, which rasterises the vector and flattens it to one
+// colour, so the mark follows the theme accent at any size instead of carrying
+// a baked-in tint. Clicking it opens the launcher.
 Item {
     id: root
 
@@ -18,29 +18,16 @@ Item {
     // The host passes the rail's scale; guard it so the widget never reports a
     // NaN width, which would drop the whole zone.
     readonly property real factor: (typeof scale === "number" && scale > 0) ? scale : 1
-    readonly property real markPx: Math.max(14, 26 * factor)
+    readonly property real markPx: Math.max(14, 24 * factor)
 
-    implicitWidth: markPx + 6 * factor
-    implicitHeight: markPx + 6 * factor
+    implicitWidth: markPx + 8 * factor
+    implicitHeight: markPx + 8 * factor
 
-    Image {
-        id: bird
+    SymbolIcon {
         anchors.centerIn: parent
-        width: root.markPx
-        height: root.markPx
-        source: "file:///usr/share/kestrel/shell/assets/kestrel-logo-solid.png"
-        fillMode: Image.PreserveAspectFit
-        smooth: true
-        visible: status === Image.Ready
-    }
-
-    Rectangle {
-        anchors.centerIn: parent
-        width: root.markPx
-        height: root.markPx
-        radius: width / 2
+        name: "kestrel"
+        size: root.markPx
         color: Theme.primary
-        visible: bird.status !== Image.Ready
     }
 
     MouseArea {
