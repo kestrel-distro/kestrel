@@ -18,12 +18,12 @@ Item {
     // The host passes the rail's scale; guard it so the widget never reports a
     // NaN width, which would drop the whole zone.
     readonly property real factor: (typeof scale === "number" && scale > 0) ? scale : 1
-    readonly property real markPx: Math.max(16, 27 * factor)
+    readonly property real markPx: Math.max(18, 31 * factor)
 
     // Air on both sides of the centred mark, so the leading gap is half of it.
     // The hit target is still the whole item.
-    implicitWidth: markPx + 14 * factor
-    implicitHeight: markPx + 14 * factor
+    implicitWidth: markPx + 16 * factor
+    implicitHeight: markPx + 16 * factor
 
     SymbolIcon {
         anchors.centerIn: parent
