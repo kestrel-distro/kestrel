@@ -11,8 +11,8 @@ Item {
     required property string lane
     property bool present: true
 
-    readonly property real markSize: 22 * K.Style.scale
-    readonly property real sealSize: 32 * K.Style.scale
+    readonly property real markSize: 26 * K.Style.scale
+    readonly property real sealSize: 34 * K.Style.scale
     readonly property real opticalOffset: markMetrics.imageMode ? 0
         : markMetrics.boundingRect.y + markMetrics.boundingRect.height / 2
             - markMetrics.tightBoundingRect.y - markMetrics.tightBoundingRect.height / 2
