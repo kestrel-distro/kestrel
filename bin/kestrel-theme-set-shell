@@ -110,6 +110,8 @@ config["barStyle"] = "orpheus"
 config["frameEnabled"] = True
 config["frameCorner"] = 0
 config["frameThickness"] = 0
+# Date + time on the bar, in the host bar's shape.
+config["barClockFormat"] = "ddd d MMM HH:mm"
 config["fontFamily"] = "CaskaydiaMono Nerd Font Mono"
 config["terminalFontFamily"] = "CaskaydiaMono Nerd Font Mono"
 config["visualizer"] = {**(config.get("visualizer") or {}), "enabled": False}
@@ -117,7 +119,7 @@ frame_bars = config.get("frameBars") or {}
 rails = frame_bars.get("rails") or {}
 rails["top"] = {
     "enabled": True,
-    "size": 34,
+    "size": 26,
     "reveal": True,
     "start": ["logo", "workspaces"],
     "center": ["indicators", "ocr", "clock", "keyboard", "weather", "updates"],

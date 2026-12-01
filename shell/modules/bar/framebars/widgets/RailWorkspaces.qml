@@ -111,7 +111,7 @@ Item {
 
     Row {
         id: strip
-        spacing: 3 * root.factor
+        spacing: 2
 
         Repeater {
             model: root.numbers
@@ -123,7 +123,7 @@ Item {
 
                 readonly property bool isFocused: root.focusedId === modelData
                 readonly property bool isOccupied: root.occupied(modelData)
-                readonly property real size: 18 * root.factor
+                readonly property real size: 20
 
                 width: size
                 height: size
@@ -147,7 +147,7 @@ Item {
                         : chip.isOccupied ? Theme.onSurface : Theme.onSurfaceVariant
                     opacity: chip.isFocused || chip.isOccupied ? 1 : 0.6
                     font.family: Theme.fontPrimary
-                    font.pixelSize: Math.round(9 * root.factor)
+                    font.pixelSize: 11
                     font.weight: chip.isFocused ? Font.DemiBold : Font.Normal
                 }
 

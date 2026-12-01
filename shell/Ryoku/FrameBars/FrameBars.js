@@ -48,7 +48,7 @@ function defaultConfig(menuCatalog) {
         rails: {
             top: {
                 enabled: true,
-                size: 34,
+                size: 26,
                 reveal: true,
                 start: ["logo", "workspaces"],
                 center: ["indicators", "ocr", "clock", "keyboard", "weather", "updates"],

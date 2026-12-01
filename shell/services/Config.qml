@@ -29,6 +29,7 @@ Singleton {
     property alias frameCorner:    adapter.frameCorner
     property alias barBackground:  adapter.barBackground
     property alias clockAccentColor: adapter.clockAccentColor
+    property alias barClockFormat: adapter.barClockFormat
 
     // osd = the volume/brightness flash and notification toasts: small edge
     // windows that share the frame surface. osdRadius rounds their corners,
@@ -383,6 +384,8 @@ Singleton {
             property real frameCorner: 0
             property string barBackground: "#050508"
             property string clockAccentColor: "#7ac0d8"
+            // Empty falls back to the session clock preference.
+            property string barClockFormat: "ddd d MMM HH:mm"
             property real osdRadius: 0
             property real osdOpacity: 1
             property bool deckFrostEnabled: true
