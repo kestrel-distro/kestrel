@@ -10,6 +10,12 @@ o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", { kestrel = "browser --pr
 o.bind("SUPER + N", "Editor", { kestrel = "editor" })
 o.bind("SUPER + SHIFT + N", "Editor", { kestrel = "editor" })
 
+-- Optional on new installs; a machine that already has Lazydocker keeps the
+-- shortcut that opens it.
+if o.cmd_present("lazydocker") then
+  o.bind("SUPER + SHIFT + D", "Docker", "uwsm-app -- foot -e lazydocker")
+end
+
 if o.preinstalled_bindings_enabled() then
   -- Bindings for preinstalled Kestrel applications and TUIs.
   o.bind("SUPER + ALT + RETURN", "Tmux", { kestrel = "terminal-tmux" })
