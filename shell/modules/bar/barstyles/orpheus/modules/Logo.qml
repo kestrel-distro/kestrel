@@ -52,7 +52,7 @@ Item {
             anchors.centerIn: parent
             width: root.markSize
             height: root.markSize
-            source: "file:///usr/share/kestrel/shell/assets/kestrel-logo.png"
+            source: "file:///usr/share/kestrel/shell/assets/kestrel-logo-bold.png"
             fillMode: Image.PreserveAspectFit
             smooth: true
             visible: status === Image.Ready
