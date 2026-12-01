@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../../../../services"
 
 // Workspace numbers, read the way the host bar reads them: 1..5 always shown,
 // any live workspace up to 10 appended, the focused one filled with the accent,
@@ -18,6 +19,9 @@ Item {
     required property real scale
 
     readonly property bool horizontal: edge === "top" || edge === "bottom"
+    // The host can hand over a scale that is not a number yet; an unguarded
+    // multiplication makes every chip zero-width and the row collapses.
+    readonly property real factor: (typeof scale === "number" && scale > 0) ? scale : 1
 
     property int focusedId: -1
     property var occupiedIds: []
@@ -107,24 +111,51 @@ Item {
 
     Row {
         id: strip
-        spacing: 2 * root.scale
+        spacing: 3 * root.factor
 
         Repeater {
             model: root.numbers
 
-            RailButton {
+            Item {
+                id: chip
+
                 required property int modelData
 
                 readonly property bool isFocused: root.focusedId === modelData
                 readonly property bool isOccupied: root.occupied(modelData)
+                readonly property real size: 18 * root.factor
 
-                edge: root.edge
-                scale: root.scale
-                label: String(modelData === 10 ? 0 : modelData)
-                iconSize: 0
-                active: isFocused
-                opacity: isFocused || isOccupied ? 1 : 0.5
-                onClicked: root.focus(modelData)
+                width: size
+                height: size
+                implicitWidth: size
+                implicitHeight: size
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: chip.size
+                    height: chip.size
+                    radius: width / 2
+                    color: chip.isFocused ? Theme.primary
+                        : chip.isOccupied ? Qt.rgba(Theme.onSurface.r, Theme.onSurface.g, Theme.onSurface.b, 0.10)
+                        : "transparent"
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: String(chip.modelData === 10 ? 0 : chip.modelData)
+                    color: chip.isFocused ? Theme.onPrimary
+                        : chip.isOccupied ? Theme.onSurface : Theme.onSurfaceVariant
+                    opacity: chip.isFocused || chip.isOccupied ? 1 : 0.6
+                    font.family: Theme.fontPrimary
+                    font.pixelSize: Math.round(9 * root.factor)
+                    font.weight: chip.isFocused ? Font.DemiBold : Font.Normal
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.focus(chip.modelData)
+                }
             }
         }
     }

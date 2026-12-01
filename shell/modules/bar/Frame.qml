@@ -211,10 +211,13 @@ Scope {
         readonly property rect framedLeftRailRect: overlay.framedRect(overlay.leftRailRect)
         readonly property rect framedBottomRailRect: overlay.framedRect(overlay.bottomRailRect)
         readonly property rect framedRightRailRect: overlay.framedRect(overlay.rightRailRect)
-        readonly property rect framedTopHoverRect: frameLayer.maskRect(0, 0, overlay.width, 1)
-        readonly property rect framedBottomHoverRect: frameLayer.maskRect(0, overlay.height - 1, overlay.width, 1)
-        readonly property rect framedLeftHoverRect: frameLayer.maskRect(0, 0, 1, overlay.height)
-        readonly property rect framedRightHoverRect: frameLayer.maskRect(overlay.width - 1, 0, 1, overlay.height)
+        // The reveal lip a hidden rail keeps in the input mask. One pixel is
+        // unreachable in practice; four is a target a pointer can land on.
+        readonly property int revealLip: 4
+        readonly property rect framedTopHoverRect: frameLayer.maskRect(0, 0, overlay.width, overlay.revealLip)
+        readonly property rect framedBottomHoverRect: frameLayer.maskRect(0, overlay.height - overlay.revealLip, overlay.width, overlay.revealLip)
+        readonly property rect framedLeftHoverRect: frameLayer.maskRect(0, 0, overlay.revealLip, overlay.height)
+        readonly property rect framedRightHoverRect: frameLayer.maskRect(overlay.width - overlay.revealLip, 0, overlay.revealLip, overlay.height)
         function railRecord(edge) { return overlay.rails[edge] || ({ size: 0, enabled: false }); }
         function railThickness(edge) { return Math.max(0, root.edgeDrawReserve(edge) - root.frameBorderPx); }
         function railEnabled(edge) {
