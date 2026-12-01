@@ -1,4 +1,5 @@
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import "../../../../../barkit" as Pill
 import "../../../../../services"
 import "../kit" as K
@@ -43,14 +44,33 @@ Item {
             onRightClicked: root.scene.toggleLauncher()
         }
 
-        Pill.BrandMark {
+        // Kestrel port: the seal is the Kestrel bird, shipped with the shell and
+        // tinted to the live accent. Plain Image + ColorOverlay because the
+        // shared brand widget resolves no source here.
+        Image {
+            id: bird
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: root.opticalOffset
             width: root.markSize
             height: root.markSize
-            size: root.markSize
+            source: "file:///usr/share/kestrel/shell/assets/kestrel-logo.png"
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            visible: status === Image.Ready
+        }
+        ColorOverlay {
+            anchors.fill: bird
+            source: bird
             color: K.Style.accent
-            weight: Font.Black
+            visible: bird.visible
+        }
+        Text {
+            anchors.centerIn: parent
+            visible: !bird.visible
+            text: "K"
+            color: K.Style.accent
+            font.family: Theme.font
+            font.weight: Font.Black
+            font.pixelSize: root.markSize
         }
     }
 

@@ -1,52 +1,24 @@
 #!/bin/bash
 
-# kestrel:summary=Control the Kestrel menu (toggle / summon / close / refresh)
-# kestrel:args=[toggle|summon|close|refresh|ping] [route]
-# kestrel:examples=kestrel menu | kestrel menu toggle system | kestrel menu summon style.theme | kestrel menu refresh
+# kestrel:summary=Open a shell menu
+# kestrel:args=<name> [extra]
+# kestrel:hidden=true
 
-# Thin wrapper around the standard plugin IPC surface. The menu is the
-# first-party `kestrel.menu` plugin; routes are passed as JSON payload.
+# The session shell is Ryoku's Quickshell, so the old menu IPC becomes the
+# shell's own surface IPC. Any menu id the callers use maps onto a surface id.
 
 set -euo pipefail
 
-verb="${1-toggle}"
-route="${2-root}"
+root="${KESTREL_PATH:-/usr/share/kestrel}"
+cfg="$root/shell"
+action="${1:-toggle}"
+name="${2:-root}"
 
-menu_payload() {
-  jq -nc --arg menu "$1" '{ menu: $menu }'
-}
-
-case "$verb" in
-  toggle)
-    exec kestrel-shell shell toggle kestrel.menu "$(menu_payload "$route")"
-    ;;
-  summon)
-    exec kestrel-shell shell summon kestrel.menu "$(menu_payload "$route")"
-    ;;
-  close)
-    exec kestrel-shell shell hide kestrel.menu
-    ;;
-  refresh | ping)
-    exec kestrel-shell shell call kestrel.menu "$verb" "{}"
-    ;;
-  -h | --help | help)
-    cat <<USAGE
-Usage: kestrel menu [verb] [route]
-
-Verbs:
-  toggle [route]   Open the menu at <route>, or close it if already open. Default verb.
-  summon [route]   Always open the menu (no close-if-visible toggle).
-  close            Close the menu if it is visible.
-  refresh          Re-parse the menu JSONC files.
-  ping             Health check.
-
-Route is an item id (e.g. setup.power) or alias (e.g. power). Defaults to
-"root", which opens the top-level menu.
-USAGE
-    exit 0
+case "$action" in
+  toggle|open|show)
+    exec quickshell -p "$cfg" ipc call shell openSurface "" "$name"
     ;;
   *)
-    echo "kestrel-menu: unknown verb '$verb'. Try 'kestrel menu --help'." >&2
-    exit 2
+    exit 0
     ;;
 esac
