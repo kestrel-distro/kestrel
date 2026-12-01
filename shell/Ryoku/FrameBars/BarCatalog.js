@@ -17,6 +17,7 @@ const entries = [
     ["display", "Display", ["horizontal", "vertical"], "widget", null],
     ["ocr", "OCR", ["horizontal", "vertical"], "widget", null],
     ["recording", "Screen Recording", ["horizontal", "vertical"], "widget", null],
+    ["reminder", "Reminder", ["horizontal", "vertical"], "widget", null],
     ["logo", "Logo", ["horizontal", "vertical"], "widget", null],
     ["workspaces", "Workspaces", ["horizontal", "vertical"], "widget", null],
     ["lock", "Lock", ["horizontal", "vertical"], "quick-action", "lock"],
