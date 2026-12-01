@@ -1138,6 +1138,20 @@ ShellRoot {
     }
     // Surface global shortcuts dispatch through the mapping above so compositor
     // global shortcuts and the `ryoku-shell <id>` fallback behave identically.
+    // The Kestrel menu is the launcher surface, and the keybind reaches it by
+    // the compositor's shortcut name (`menu.` + the menu id). Without this the
+    // SUPER+D bind dispatched to a shortcut nobody owned and did nothing.
+    CustomShortcut {
+        name: "menu.root"
+        description: I18n.tr("Open the Kestrel menu on the active monitor")
+        onPressed: root.toggleSurface("launcher")
+    }
+    CustomShortcut {
+        name: "launcher.default"
+        description: I18n.tr("Open the launcher on the active monitor")
+        onPressed: root.toggleSurface("launcher")
+    }
+
     CustomShortcut {
         name: "quicksettings"
         description: I18n.tr("Open the left sidebar on the active monitor")

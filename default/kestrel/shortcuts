@@ -8,34 +8,3 @@
 # kestrel-menu, kestrel-shell, kestrel-audio-output-volume or
 # kestrel-brightness-display command instead.
 launcher default
-menu root
-menu apps
-menu capture
-menu toggle
-menu hardware
-menu system
-menu background
-menu theme
-menu share
-menu reminder-set
-panel kestrel.clipboard
-panel kestrel.emojis
-panel kestrel.audio
-panel kestrel.bluetooth
-panel kestrel.monitor
-panel kestrel.clock
-panel kestrel.elsewhen
-panel kestrel.network
-panel kestrel.power
-audio raise
-audio lower
-audio mute-toggle
-brightness raise
-brightness lower
-ipc media.playPause
-ipc media.next
-ipc media.previous
-ipc notifications.dismissOne
-ipc notifications.dismissAll
-ipc notifications.invokeLast
-ipc notifications.showHistory
