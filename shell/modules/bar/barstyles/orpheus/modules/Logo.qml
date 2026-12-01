@@ -52,7 +52,7 @@ Item {
             anchors.centerIn: parent
             width: root.markSize
             height: root.markSize
-            source: "file:///usr/share/kestrel/shell/assets/kestrel-logo-bold.png"
+            source: Qt.resolvedUrl("../../../../../assets/kestrel-logo-solid.png")
             fillMode: Image.PreserveAspectFit
             smooth: true
             visible: status === Image.Ready
