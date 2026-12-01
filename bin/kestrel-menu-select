@@ -86,7 +86,12 @@ payload=$(perl -MEncode=decode -MJSON::PP=encode_json,decode_json -e '
   print encode_json($payload)
 ' "$prompt" "$options_json" "$selection_file" "$done_file" "$menu_width" "$menu_maxheight")
 
-kestrel-shell shell summon kestrel.menu "$payload" >/dev/null
+# The session shell has no menu bus of its own: the request is handed over as a
+# file the launcher reads, and the answer comes back through the same call.
+request_dir="${XDG_RUNTIME_DIR:-/tmp}/kestrel"
+mkdir -p "$request_dir"
+printf '%s' "$payload" >"$request_dir/menu-request.json"
+kestrel-menu toggle menu >/dev/null 2>&1 || true
 
 while [[ ! -e $done_file ]]; do
   sleep 0.05

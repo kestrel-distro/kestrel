@@ -17,7 +17,9 @@ name="${2:-root}"
 
 case "$action" in
   toggle|open|show)
-    exec quickshell -p "$cfg" ipc call shell openSurface "" "$name"
+    # The launcher reads any pending menu request from its runtime file, so
+    # every menu name lands on the same surface.
+    exec quickshell -p "$cfg" ipc call shell openSurface "" launcher
     ;;
   *)
     exit 0
