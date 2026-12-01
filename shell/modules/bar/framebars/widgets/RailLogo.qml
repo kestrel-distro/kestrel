@@ -12,7 +12,10 @@ Item {
     required property string edge
     required property real scale
 
-    readonly property real markPx: 40 * scale
+    // The host passes the rail's scale; guard it so the widget never reports a
+    // NaN width, which would drop the whole zone.
+    readonly property real factor: (typeof scale === "number" && scale > 0) ? scale : 1
+    readonly property real markPx: Math.max(14, 26 * factor)
 
     implicitWidth: markPx + 6 * scale
     implicitHeight: markPx + 6 * scale
