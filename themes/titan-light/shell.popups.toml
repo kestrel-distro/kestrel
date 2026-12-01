@@ -1,7 +1,7 @@
-# Titan: paper cards with a steel hairline.
+# Titan: paper cards with an oxblood hairline.
 [popups]
 background       = "#f4f5f7"
 background-alpha = 1.0
 text             = "#23232e"
-border           = "#5a9ebf"
+border           = "#b04040"
 border-alpha     = 0.45
