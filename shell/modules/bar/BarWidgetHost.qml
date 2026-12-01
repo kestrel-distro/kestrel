@@ -38,6 +38,16 @@ Item {
     function componentFor(id) {
         switch (id) {
         case "logo": return logoComponent;
+        case "cpu": return cpuComponent;
+        case "display": return displayComponent;
+        case "keyboard": return keyboardComponent;
+        case "updates": return updatesComponent;
+        case "weather": return weatherComponent;
+        case "indicators": return indicatorsComponent;
+        case "dnd":
+        case "keep-awake":
+        case "nightlight":
+        case "game-mode": return indicatorComponent;
         case "clock": return clockComponent;
         case "workspaces": return workspacesComponent;
         case "tray": return trayComponent;
@@ -78,6 +88,22 @@ Item {
     }
 
     Component { id: logoComponent; RailLogo { edge: root.edge; scale: root.scale } }
+    Component { id: cpuComponent; RailCpu { edge: root.edge; scale: root.scale } }
+    Component { id: displayComponent; RailDisplay { edge: root.edge; scale: root.scale } }
+    Component { id: keyboardComponent; RailKeyboard { edge: root.edge; scale: root.scale } }
+    Component { id: updatesComponent; RailUpdates { edge: root.edge; scale: root.scale } }
+    Component { id: weatherComponent; RailWeather { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
+    Component { id: indicatorComponent; RailIndicator { edge: root.edge; scale: root.scale; indicatorId: root.widgetId } }
+    Component {
+        id: indicatorsComponent
+        Row {
+            spacing: 0
+            Repeater {
+                model: ["dnd", "keep-awake", "nightlight", "game-mode"]
+                RailIndicator { required property string modelData; edge: root.edge; scale: root.scale; indicatorId: modelData }
+            }
+        }
+    }
     Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale } }
     Component { id: workspacesComponent; RailWorkspaces { edge: root.edge; scale: root.scale } }
     Component { id: trayComponent; RailTray { edge: root.edge; scale: root.scale } }
