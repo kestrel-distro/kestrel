@@ -10,7 +10,8 @@
 set -euo pipefail
 
 root="${KESTREL_PATH:-/usr/share/kestrel}"
-cfg="$root/shell"
+cfg=$(pgrep -af "quickshell .* -p " | sed -n "s/.* -p \([^ ]*\).*/\1/p" | head -1)
+cfg="${cfg:-$root/shell}"
 
 group="${1:-}"
 verb="${2:-}"
