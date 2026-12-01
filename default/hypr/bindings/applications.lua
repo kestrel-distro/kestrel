@@ -9,7 +9,6 @@ o.bind("SUPER + SHIFT + B", "Browser (private)", { kestrel = "browser --private"
 o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", { kestrel = "browser --private" })
 o.bind("SUPER + N", "Editor", { kestrel = "editor" })
 o.bind("SUPER + SHIFT + N", "Editor", { kestrel = "editor" })
-o.bind("SUPER + T", "Activity", { tui = "btop" })
 
 if o.preinstalled_bindings_enabled() then
   -- Bindings for preinstalled Kestrel applications and TUIs.
