@@ -381,7 +381,7 @@ Singleton {
             property real frameOpacity: 1
             property real frameThickness: 0
             property real frameCorner: 0
-            property string barBackground: "#08151c"
+            property string barBackground: "#050508"
             property string clockAccentColor: "#7ac0d8"
             property real osdRadius: 0
             property real osdOpacity: 1
