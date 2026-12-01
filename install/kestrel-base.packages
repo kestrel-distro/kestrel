@@ -94,7 +94,6 @@ pinta
 playerctl
 plocate
 plymouth
-postgresql-libs
 power-profiles-daemon
 python-gobject
 python-poetry-core
@@ -116,7 +115,6 @@ slurp
 socat
 starship
 sushi
-system-config-printer
 tesseract
 tesseract-data-eng
 tldr
