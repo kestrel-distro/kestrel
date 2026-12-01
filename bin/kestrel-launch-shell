@@ -17,6 +17,12 @@
 run_shell() {
   local startup_background
   startup_background=$(readlink -f "$HOME/.local/state/kestrel/current/background" 2>/dev/null)
+  # The shell reads its colours from the config file, and that file can outlive
+  # a theme: a session started after a switch would otherwise paint the new
+  # wallpaper with the previous theme's bar. Re-apply the current theme first.
+  local kpath="${KESTREL_PATH:-/usr/share/kestrel}"
+  KESTREL_PATH="$kpath" "$kpath/bin/kestrel-theme-set-shell" >/dev/null 2>&1 || true
+
   KESTREL_STARTUP_BACKGROUND="$startup_background" QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QSG_NO_DEPTH_BUFFER=1 QSG_RENDER_LOOP=basic QML_DISABLE_DISK_CACHE=1 \
     systemd-cat -t kestrel-shell -- quickshell -n -p "$KESTREL_PATH/shell" &
   shell_pid=$!
