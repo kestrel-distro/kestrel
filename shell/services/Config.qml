@@ -591,7 +591,7 @@ Singleton {
         JsonAdapter {
             id: brandAdapter
             property string markText: "力"
-            property string markImage: ""
+            property string markImage: "/usr/share/kestrel/shell/assets/kestrel-logo.svg"
             property bool markTint: true
             property string name: "Ryoku"
         }

@@ -68,6 +68,39 @@ if config_path.exists():
 
 config["themePalette"] = palette
 config["matchWallpaper"] = False
+# Every key the shell reads is written on a switch, so a theme can never be
+# half-applied over the previous one's leftovers.
+config["barStyle"] = "orpheus"
+config["frameEnabled"] = True
+config["frameCorner"] = 0
+config["frameThickness"] = 0
+config["fontFamily"] = "CaskaydiaMono Nerd Font Mono"
+config["terminalFontFamily"] = "CaskaydiaMono Nerd Font Mono"
+config["visualizer"] = {**(config.get("visualizer") or {}), "enabled": False}
+frame_bars = config.get("frameBars") or {}
+rails = frame_bars.get("rails") or {}
+rails["top"] = {
+    "enabled": True,
+    "size": 34,
+    "reveal": True,
+    "start": ["workspaces"],
+    "center": ["clock", "sysmon"],
+    "end": ["tray", "battery"],
+}
+for edge, zones in (("left", ["top", "center", "bottom"]),
+                    ("bottom", ["start", "center", "end"]),
+                    ("right", ["top", "center", "bottom"])):
+    rail = rails.get(edge) or {"enabled": False, "size": 48, "reveal": True}
+    rail["enabled"] = False
+    for zone in zones:
+        rail[zone] = []
+    rails[edge] = rail
+frame_bars["rails"] = rails
+frame_bars.setdefault("style", "slate-frame")
+config["frameBars"] = frame_bars
+orpheus = config.get("orpheus") or {}
+orpheus["rim"] = False
+config["orpheus"] = orpheus
 # Surface colours the shell paints with outside the Material roles.
 if isinstance(colors.get("bar_background"), str):
     config["barBackground"] = colors["bar_background"]
