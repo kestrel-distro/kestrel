@@ -119,9 +119,9 @@ rails["top"] = {
     "enabled": True,
     "size": 34,
     "reveal": True,
-    "start": ["logo"],
-    "center": ["clock", "sysmon"],
-    "end": ["tray", "battery"],
+    "start": ["logo", "workspaces"],
+    "center": ["indicators", "clock", "keyboard", "weather", "updates"],
+    "end": ["tray", "bluetooth", "music", "network", "audio-output", "cpu", "display", "battery"],
 }
 for edge, zones in (("left", ["top", "center", "bottom"]),
                     ("bottom", ["start", "center", "end"]),
