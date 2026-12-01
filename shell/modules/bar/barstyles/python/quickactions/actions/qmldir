@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.quickactions.actions
 Calculator 1.0 Calculator.qml
 CalculatorKey 1.0 CalculatorKey.qml
 Dock 1.0 Dock.qml

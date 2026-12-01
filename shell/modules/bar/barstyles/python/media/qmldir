@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.media
 MusicAudioView 1.0 MusicAudioView.qml
 MusicBlurCrossfader 1.0 MusicBlurCrossfader.qml
 MusicBorder 1.0 MusicBorder.qml

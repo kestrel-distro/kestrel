@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python
 Main 1.0 Main.qml
 
 Bar 1.0 bar/Bar.qml

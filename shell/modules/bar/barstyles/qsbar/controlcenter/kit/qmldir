@@ -1,3 +1,4 @@
+module modules.bar.barstyles.qsbar.controlcenter.kit
 CcTokens CcTokens.qml
 CcSwatchGrid CcSwatchGrid.qml
 CcScrollRail CcScrollRail.qml

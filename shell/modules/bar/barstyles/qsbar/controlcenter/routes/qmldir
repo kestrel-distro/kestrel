@@ -1,3 +1,4 @@
+module modules.bar.barstyles.qsbar.controlcenter.routes
 BarsRoute BarsRoute.qml
 IdentityRoute IdentityRoute.qml
 LayoutRoute LayoutRoute.qml

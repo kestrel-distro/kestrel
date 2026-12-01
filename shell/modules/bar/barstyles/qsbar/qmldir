@@ -1,3 +1,4 @@
+module modules.bar.barstyles.qsbar
 BarPlugins BarPlugins.qml
 BarSlot BarSlot.qml
 Theme Theme.qml

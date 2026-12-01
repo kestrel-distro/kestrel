@@ -1,3 +1,4 @@
+module modules.stage
 StageBackdrop StageBackdrop.qml
 StageSpatialScene StageSpatialScene.qml
 StageLayer StageLayer.qml

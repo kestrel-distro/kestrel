@@ -1,3 +1,4 @@
+module modules.bar.barstyles.orpheus.kit
 singleton Style Style.qml
 singleton MotionClock MotionClock.qml
 Label Label.qml

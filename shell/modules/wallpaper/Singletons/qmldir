@@ -1,2 +1,3 @@
+module modules.wallpaper.Singletons
 singleton Motion Motion.qml
 singleton OverviewBackdropConfig OverviewBackdropConfig.qml

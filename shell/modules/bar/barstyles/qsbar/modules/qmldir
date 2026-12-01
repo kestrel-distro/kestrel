@@ -1,3 +1,4 @@
+module modules.bar.barstyles.qsbar.modules
 AiBarInset AiBarInset.qml
 AiPanelSurface AiPanelSurface.qml
 AudioData AudioData.qml

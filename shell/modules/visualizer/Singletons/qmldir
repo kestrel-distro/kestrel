@@ -1,3 +1,4 @@
+module modules.visualizer.Singletons
 singleton Scheme Scheme.qml
 singleton Spectrum Spectrum.qml
 singleton Waveform Waveform.qml

@@ -1,1 +1,2 @@
+module modules.gamebar.look
 singleton GameBarLook 1.0 GameBarLook.qml

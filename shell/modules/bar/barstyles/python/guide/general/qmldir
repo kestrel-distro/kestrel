@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.guide.general
 LocationInfo 1.0 LocationInfo.qml
 AvatarPreview 1.0 AvatarPreview.qml
 GeneralProfileSection 1.0 GeneralProfileSection.qml

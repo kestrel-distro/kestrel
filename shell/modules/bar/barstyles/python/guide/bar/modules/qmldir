@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.guide.bar.modules
 BarModuleCard 1.0 BarModuleCard.qml
 BarModuleStyleCard 1.0 BarModuleStyleCard.qml
 BarModulePreview 1.0 BarModulePreview.qml

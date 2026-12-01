@@ -1,3 +1,4 @@
+module Ryoku.Ui.Singletons
 singleton Tokens Tokens.qml
 singleton Ink Ink.qml
 singleton Paths Paths.qml

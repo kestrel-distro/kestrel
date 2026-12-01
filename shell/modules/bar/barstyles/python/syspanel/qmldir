@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.syspanel
 SystemPanel 1.0 SystemPanel.qml
 SystemPanelSliders 1.0 SystemPanelSliders.qml
 SystemPanelQuickActions 1.0 SystemPanelQuickActions.qml

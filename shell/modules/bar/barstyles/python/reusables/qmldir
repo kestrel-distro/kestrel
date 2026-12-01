@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.reusables
 singleton WaveTick 1.0 behavior/WaveTick.qml
 WaveClock 1.0 behavior/WaveClock.qml
 WaveSurface 1.0 behavior/WaveSurface.qml

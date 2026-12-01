@@ -1,3 +1,4 @@
+module Ryoku.Blobs
 BlobGroup 1.0 BlobGroup.qml
 BlobRect 1.0 BlobRect.qml
 BlobWave 1.0 BlobWave.qml

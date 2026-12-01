@@ -1,3 +1,4 @@
+module inir.modules.iris.bar.island
 DateMark 1.0 DateMark.qml
 Glyph 1.0 Glyph.qml
 GlyphButton 1.0 GlyphButton.qml

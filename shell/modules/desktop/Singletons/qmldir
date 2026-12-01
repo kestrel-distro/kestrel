@@ -1,3 +1,4 @@
+module modules.desktop.Singletons
 singleton Config Config.qml
 singleton Scheme Scheme.qml
 singleton Now Now.qml

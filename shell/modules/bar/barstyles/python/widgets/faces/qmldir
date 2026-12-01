@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.widgets.faces
 BatteryFace 1.0 battery/BatteryFace.qml
 BatteryFaceCircle 1.0 battery/BatteryFaceCircle.qml
 ClockFaceAnalog 1.0 clock/ClockFaceAnalog.qml

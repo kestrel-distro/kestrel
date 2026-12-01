@@ -1,3 +1,4 @@
+module inir.modules.iris.components
 IrisArtwork 1.0 IrisArtwork.qml
 IrisBadge 1.0 IrisBadge.qml
 IrisBluetoothList 1.0 IrisBluetoothList.qml

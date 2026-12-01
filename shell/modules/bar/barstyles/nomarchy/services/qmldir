@@ -1,3 +1,4 @@
+module modules.bar.barstyles.nomarchy.services
 AppLibrary 1.0 AppLibrary.qml
 BarWidgetRegistry 1.0 BarWidgetRegistry.qml
 BrightnessKeys 1.0 BrightnessKeys.qml

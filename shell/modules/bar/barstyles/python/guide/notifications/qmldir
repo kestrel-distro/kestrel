@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.guide.notifications
 SoundPicker 1.0 SoundPicker.qml
 NotificationPositionRow 1.0 NotificationPositionRow.qml
 NotificationsBehaviorSection 1.0 NotificationsBehaviorSection.qml

@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.guide.wellbeing
 DigitalWellbeingTab 1.0 DigitalWellbeingTab.qml
 WellbeingBottomPanel 1.0 WellbeingBottomPanel.qml
 WellbeingDailyView 1.0 WellbeingDailyView.qml

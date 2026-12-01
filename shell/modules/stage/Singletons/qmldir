@@ -1,3 +1,4 @@
+module modules.stage.Singletons
 singleton Config Config.qml
 singleton StageBackend StageBackend.qml
 singleton StageSession StageSession.qml

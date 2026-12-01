@@ -1,2 +1,3 @@
+module modules.bar.barstyles.python.clipboard
 Clipboard 1.0 Clipboard.qml
 ClipboardHost 1.0 ClipboardHost.qml

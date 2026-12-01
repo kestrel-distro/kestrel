@@ -1,1 +1,2 @@
+module Ryoku.Spatial3D
 SpatialRoot 1.0 SpatialRoot.qml

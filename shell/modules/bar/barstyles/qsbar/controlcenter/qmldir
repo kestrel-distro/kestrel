@@ -1,3 +1,4 @@
+module modules.bar.barstyles.qsbar.controlcenter
 ControlCenter ControlCenter.qml
 CcRail CcRail.qml
 CcHead CcHead.qml

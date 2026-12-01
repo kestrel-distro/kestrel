@@ -1,3 +1,4 @@
+module modules.bar.barstyles.python.guide
 GuidePopup 1.0 GuidePopup.qml
 GuideSidebar 1.0 GuideSidebar.qml
 GuideSearchResults 1.0 GuideSearchResults.qml
