@@ -614,7 +614,7 @@ ShellRoot {
     // a request onto the shared surface bus. A CustomShortcut press and the
     // `ryoku-shell <id>` fallback both end at the same transition, whether the
     // surface is hosted by the frame or by a sidebar.
-    function toggleSurface(id) {
+    function toggleSurface(id, forceOpen) {
         const st = ShellState.forActive();
         switch (id) {
         case "barToggle":
@@ -623,7 +623,7 @@ ShellRoot {
             break;
         case "launcher":
             if (st)
-                st.launcherOpen = !st.launcherOpen;
+                st.launcherOpen = forceOpen === true ? true : !st.launcherOpen;
             break;
         case "overview":
             if (Wm.caps.nativeOverview)
@@ -931,6 +931,18 @@ ShellRoot {
             }
             if (id === "launcher" || id === "clipboard" || id === "settings") {
                 root.toggleSurface(id);
+                return;
+            }
+            if (mon && mon.length > 0)
+                ShellState.requestSurface(id, mon, undefined);
+            else
+                ShellState.requestSurfaceActive(id, undefined);
+        }
+        // Show a surface without flipping it: a CLI that hands the menu a
+        // request must not close the menu it is about to fill.
+        function showSurface(mon: string, id: string): void {
+            if (id === "launcher" || id === "clipboard" || id === "settings") {
+                root.toggleSurface(id, true);
                 return;
             }
             if (mon && mon.length > 0)
