@@ -157,13 +157,32 @@ PanelWindow {
     Component.onCompleted: {
         sync();
         mapped = popups.length > 0;
+        publishBlur();
     }
+    Component.onDestruction: if (win.BackgroundEffect) win.BackgroundEffect.blurRegion = null
 
     Timer {
         id: unmapTimer
         interval: Motion.notifHide
         onTriggered: if (win.popups.length === 0) win.mapped = false
     }
+
+    // The calendar's frosted material, for a card that floats over windows
+    // instead of the desktop: the compositor blurs the wallpaper behind the
+    // toast stack, so the paper reads the same depth.
+    Item {
+        id: blurRegion
+        anchors.fill: parent
+    }
+
+    function publishBlur() {
+        if (!win.BackgroundEffect)
+            return;
+        win.BackgroundEffect.blurRegion = (win.visible && win.mapped) ? blurRegion : null;
+    }
+
+    onVisibleChanged: publishBlur()
+    onMappedChanged: publishBlur()
 
     ListView {
         id: list

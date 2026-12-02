@@ -84,15 +84,15 @@ Item {
                 height: root.chip
 
                 // Ink, not accent: these are status flags, and they only speak
-                // while the bar is in use. Off and unhovered means absent.
+                // while the bar is in use. The slot is always held, so revealing
+                // them never shifts the clock beside them; only the ink appears.
                 SymbolIcon {
                     anchors.centerIn: parent
                     name: chipItem.modelData.icon
                     size: root.glyph
                     color: Theme.onSurface
-                    opacity: chipItem.modelData.on ? 1 : 0.4
+                    opacity: chipItem.modelData.on ? 1 : (root.barHovered ? 0.4 : 0)
                 }
-                visible: chipItem.modelData.on || root.barHovered
 
                 MouseArea {
                     anchors.fill: parent
