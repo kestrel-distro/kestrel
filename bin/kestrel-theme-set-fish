@@ -25,17 +25,18 @@ mkdir -p "$(dirname "$target")"
 
 cat >"$target" <<COLORS
 # Written by kestrel-theme-set-fish from the active theme. Do not edit.
-set -g fish_color_normal $fg
-set -g fish_color_command $accent
-set -g fish_color_param $fg
-set -g fish_color_cwd $accent
-set -g fish_color_cwd_root $err
-set -g fish_color_autosuggestion $faint
-set -g fish_color_comment $faint
-set -g fish_color_error $err
-set -g fish_color_selection --background=$bg
-set -g fish_color_search_match --background=$faint
-set -g fish_color_operator $accent
-set -g fish_color_escape $faint
-set -g fish_color_redirection $fg
+# Values are quoted: fish reads an unquoted #hex as the start of a comment.
+set -g fish_color_normal '$fg'
+set -g fish_color_command '$accent'
+set -g fish_color_param '$fg'
+set -g fish_color_cwd '$accent'
+set -g fish_color_cwd_root '$err'
+set -g fish_color_autosuggestion '$faint'
+set -g fish_color_comment '$faint'
+set -g fish_color_error '$err'
+set -g fish_color_selection --background='$bg'
+set -g fish_color_search_match --background='$faint'
+set -g fish_color_operator '$accent'
+set -g fish_color_escape '$faint'
+set -g fish_color_redirection '$fg'
 COLORS
