@@ -62,3 +62,4 @@ singleton Icons Icons.qml
 singleton BatteryAlerts BatteryAlerts.qml
 CavaFeed 1.0 CavaFeed.qml
 SystemMonitor 1.0 SystemMonitor.qml
+singleton RailHover 1.0 RailHover.qml

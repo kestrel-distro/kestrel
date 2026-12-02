@@ -18,6 +18,7 @@ Item {
     // space the zone leaves this widget's group (RailZone pushes the binding);
     // only the dock consumes it, to shrink on rails too short for every zone.
     property real zoneAvail: -1
+    property bool barHovered: false
     signal menuRequested(string id, rect ownerRect)
     signal actionRequested(string id)
 
@@ -100,14 +101,9 @@ Item {
     Component { id: indicatorComponent; RailIndicator { edge: root.edge; scale: root.scale; indicatorId: root.widgetId } }
     Component {
         id: indicatorsComponent
-        Row {
-            spacing: 0
-            Repeater {
-                model: ["dnd", "keep-awake", "nightlight", "recording", "reminder", "game-mode"]
-                RailIndicator { required property string modelData; edge: root.edge; scale: root.scale; indicatorId: modelData }
-            }
-        }
+        RailIndicators { edge: root.edge; scale: root.scale; barHovered: root.barHovered }
     }
+
     Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale } }
     Component { id: workspacesComponent; RailWorkspaces { edge: root.edge; scale: root.scale } }
     Component { id: trayComponent; RailTray { edge: root.edge; scale: root.scale } }

@@ -55,7 +55,6 @@ Item {
         anchors.centerIn: parent
         edge: root.edge
         scale: root.scale
-        icon: "input-keyboard"
         label: root.layout
         interactive: false
     }
