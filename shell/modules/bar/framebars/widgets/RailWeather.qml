@@ -19,7 +19,10 @@ Item {
 
     readonly property bool fromService: Weather.available && String(Weather.temp).length > 0
     readonly property string text: root.fromService ? String(Weather.temp) : root.fetched
-    readonly property bool selfShown: root.text.length > 0
+    // The chip keeps its place in the bar even with no reading: a bar that
+    // grows and shrinks as the forecast request fails moves the clock. With no
+    // data the icon still opens the climate panel.
+    readonly property bool selfShown: true
 
     function readTemp(raw) {
         const value = String(raw || "").trim();
@@ -27,9 +30,9 @@ Item {
             root.fetched = value;
     }
 
-    visible: selfShown
-    implicitWidth: selfShown ? btn.implicitWidth : 0
-    implicitHeight: selfShown ? btn.implicitHeight : 0
+    visible: true
+    implicitWidth: btn.implicitWidth
+    implicitHeight: btn.implicitHeight
 
     Process {
         id: fetch
@@ -54,6 +57,7 @@ Item {
         edge: root.edge
         scale: root.scale
         icon: "weather-clear-day"
+        label: root.text
         onClicked: root.menuRequested("weather", Qt.rect(0, 0, btn.width, btn.height))
     }
 }

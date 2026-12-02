@@ -19,6 +19,11 @@ hl.layer_rule({ match = { namespace = "^kestrel-launcher$" }, blur = true, ignor
 -- Keep the shell background layer instant; it fades itself.
 hl.layer_rule({ match = { namespace = "^kestrel-background$" }, no_anim = true, animation = "none" })
 
+-- Notification cards are the same frosted paper as the calendar: the popup
+-- layer reserves transparent space around each card, so only frost what is
+-- actually inside it, exactly like the launcher.
+hl.layer_rule({ match = { namespace = "^(ryoku-notifications|kestrel-notifications)$" }, blur = true, ignore_alpha = 0.05 })
+
 -- Dev gallery is the main shell workbench; open it maximized like
 -- SUPER+ALT+F so component previews have the whole workspace.
 o.window({ class = "^org.quickshell$", title = "^Kestrel shell – dev gallery$" }, { maximize = true })
@@ -26,4 +31,7 @@ o.window({ class = "^org.quickshell$", title = "^Kestrel shell – dev gallery$"
 -- The terminal is the calendar's material too: translucent paper over a
 -- frosted backdrop. Tiles drop blur by default (opaque-tile-no-blur), so foot
 -- opts back in and carries its own alpha.
-hl.window_rule({ name = "foot-frost", match = { class = "^(foot|footclient)$" }, no_blur = false, opacity = "0.94 0.90" })
+-- The transparency lives in foot's own alpha (matched to the calendar glass),
+-- so the compositor rule only re-enables blur: a second opacity here would
+-- stack on it and make the terminal more opaque than the card it mimics.
+hl.window_rule({ name = "foot-frost", match = { class = "^(foot|footclient)$" }, no_blur = false, opacity = "1.0 1.0" })
