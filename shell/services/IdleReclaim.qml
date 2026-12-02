@@ -22,9 +22,9 @@ Singleton {
     property int reclaims: 0
     property real reclaimedMb: 0
 
-    function reclaim(reason) {
-        if (!root.eligible)
-            return;
+    function reclaim(reason, force) {
+        if (!force && !root.eligible)
+            return 0;
 
         // Older quickshell builds have no memory bridge; the shell must keep
         // running against them instead of throwing on every idle.
@@ -37,6 +37,7 @@ Singleton {
             root.reclaimedMb = bytes / 1048576;
             Quickshell.trimMemory();
         }
+        return bytes;
     }
 
     // Coming back from dark, the first frame after wake is the one that would

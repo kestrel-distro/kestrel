@@ -920,6 +920,12 @@ ShellRoot {
     // runtime socket and produces zero live side effects alongside the daemon.
     IpcHandler {
         target: "shell"
+        // Page the shell's cold heap out now. `force` skips the idle gate so the
+        // bridge can be measured without waiting for the session to go dark.
+        function reclaim(force: bool): string {
+            const bytes = IdleReclaim.reclaim("ipc", force);
+            return bytes > 0 ? "paged " + Math.round(bytes / 1048576) + " MB" : "nothing to do";
+        }
         // An empty monitor means "wherever focus is": the daemon sends "" when
         // its focused-output cache is cold.
         function openSurface(mon: string, id: string): void {
