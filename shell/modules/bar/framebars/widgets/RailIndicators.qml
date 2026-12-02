@@ -15,7 +15,13 @@ Item {
 
     required property string edge
     required property real scale
-    readonly property bool barHovered: RailHover.isHovered(root.edge)
+    // The reference bar reveals its quiet indicators while the pointer is on
+    // the bar; the flag is published per monitor by the rail that owns the
+    // pointer handler.
+    readonly property bool barHovered: {
+        const st = ShellState.forActive();
+        return st ? st.barHovered === true : false;
+    }
     signal actionRequested(string id)
 
     // Pending reminders, read from the reminder CLI.
