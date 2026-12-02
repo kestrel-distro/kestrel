@@ -178,4 +178,6 @@ fi
 
 # The shell watches shell.json, but a replaced file can land between two watch
 # events; ask it to re-read so the palette always matches the theme just set.
+kestrel-theme-set-fastfetch >/dev/null 2>&1 || true
+
 quickshell ipc call shell reloadPalette >/dev/null 2>&1 || true
