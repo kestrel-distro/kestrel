@@ -31,6 +31,8 @@ Item {
 
     // Pending reminders, read from the reminder CLI.
     property int reminderCount: 0
+    property string tipText: ""
+    property real tipX: 0
 
     // The reference bar keeps each status flag in a 21px slot regardless of
     // the band's thickness; the parity scale would shrink these to nothing.
@@ -94,21 +96,24 @@ Item {
     }
 
     readonly property var entries: [
-        { id: "dictation", icon: "microphone-sensitivity-high", on: false },
-        { id: "recording", icon: "record", on: Recorder.active },
-        { id: "reminder", icon: "notification", on: root.reminderCount > 0 },
-        { id: "nightlight", icon: "nightlight", on: Nightlight.on },
-        { id: "dnd", icon: "notification-disabled", on: Flags.dnd },
-        { id: "keep-awake", icon: "eye", on: Flags.keepAwake },
-        { id: "ocr", icon: "screenshot-monitor", on: true, action: true }
+        { id: "dictation", label: "Dictation", icon: "microphone-sensitivity-high", on: false },
+        { id: "recording", label: "Screen recording", icon: "record", on: Recorder.active },
+        { id: "reminder", label: "Reminders", icon: "notification", on: root.reminderCount > 0 },
+        { id: "nightlight", label: "Night light", icon: "nightlight", on: Nightlight.on },
+        { id: "dnd", label: "Do not disturb", icon: "notification-disabled", on: Flags.dnd },
+        { id: "keep-awake", label: "Keep awake", icon: "eye", on: Flags.keepAwake },
+        { id: "ocr", label: "Capture text", icon: "screenshot-monitor", on: true, action: true, pinned: true }
     ]
+
+    readonly property var orderedEntries: root.entries.filter(function (e) { return e.on !== true && e.pinned !== true })
+        .concat(root.entries.filter(function (e) { return e.on === true || e.pinned === true }))
 
     Row {
         id: strip
         spacing: 2 * root.scale
 
         Repeater {
-            model: root.entries
+            model: root.orderedEntries
 
             Item {
                 id: chipItem
@@ -125,16 +130,46 @@ Item {
                     name: chipItem.modelData.icon
                     size: root.glyph
                     color: Theme.onSurface
-                    opacity: chipItem.modelData.on ? 1 : (root.barHovered ? 0.4 : 0)
+                    opacity: (chipItem.modelData.on || chipItem.modelData.pinned) ? 1 : (root.barHovered ? 0.45 : 0)
                 }
 
                 MouseArea {
                     id: chipPress
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: {
+                        const p = chipItem.mapToItem(root, 0, 0);
+                        root.tipText = chipItem.modelData.label || "";
+                        root.tipX = p.x + chipItem.width / 2;
+                    }
+                    onExited: root.tipText = ""
                     onClicked: root.activate(chipItem.modelData.id)
                 }
             }
+        }
+    }
+
+    // Tooltip below the band: the frame window spans the output, so it paints
+    // outside the rail even though only the rail takes input.
+    Rectangle {
+        visible: root.tipText.length > 0
+        x: Math.max(4, Math.min(root.width - width - 4, root.tipX - width / 2))
+        y: root.height + 6
+        width: tipLabel.implicitWidth + 14
+        height: tipLabel.implicitHeight + 8
+        radius: 6
+        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.96)
+        border.width: 1
+        border.color: Qt.rgba(Theme.onSurface.r, Theme.onSurface.g, Theme.onSurface.b, 0.12)
+
+        Text {
+            id: tipLabel
+            anchors.centerIn: parent
+            text: root.tipText
+            color: Theme.onSurface
+            font.family: Theme.fontPrimary
+            font.pixelSize: 10
         }
     }
 }
