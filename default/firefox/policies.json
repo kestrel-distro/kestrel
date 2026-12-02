@@ -48,6 +48,14 @@
       "dom.ipc.processCount": {
         "Value": 4,
         "Status": "default"
+      },
+      "browser.cache.memory.capacity": {
+        "Value": 131072,
+        "Status": "default"
+      },
+      "browser.sessionhistory.max_total_viewers": {
+        "Value": 4,
+        "Status": "default"
       }
     }
   }
