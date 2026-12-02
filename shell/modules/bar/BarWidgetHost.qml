@@ -103,7 +103,7 @@ Item {
         RailIndicators { edge: root.edge; scale: root.scale }
     }
 
-    Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale } }
+    Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
     Component { id: workspacesComponent; RailWorkspaces { edge: root.edge; scale: root.scale } }
     Component { id: trayComponent; RailTray { edge: root.edge; scale: root.scale } }
     Component { id: quickSettingsComponent; RailQuickSettings { edge: root.edge; scale: root.scale } }

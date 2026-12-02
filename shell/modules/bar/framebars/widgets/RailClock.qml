@@ -7,13 +7,14 @@ import "../../../../services"
 
 // The one timer-driven widget: a SystemClock ticks the readout. Horizontal
 // bars show HH:mm on one line, vertical bars stack the hour and minute.
-// The clock is intentionally inert: no click, no hover affordance, plain cursor.
-// Contract 04 sec 3.2.
+// Clicking opens the calendar card, as the reference bar's clock does.
 Item {
     id: root
 
     required property string edge
     required property real scale
+
+    signal menuRequested(string id, rect ownerRect)
 
     readonly property bool horizontal: edge === "top" || edge === "bottom"
     readonly property bool format24h: TimeFormat.is24h
@@ -46,6 +47,7 @@ Item {
         label: root.timeText()
         labelSize: 13
         labelLineHeight: 17.2
-        interactive: false
+        interactive: true
+        onClicked: root.menuRequested("clock", Qt.rect(0, 0, btn.width, btn.height))
     }
 }
