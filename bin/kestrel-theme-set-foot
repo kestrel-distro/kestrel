@@ -19,18 +19,24 @@ done < <(kestrel-theme-color --file "$colors_toml" --all 2>/dev/null)
 
 [[ -n ${C[background]:-} ]] || exit 0
 
+term_bg="${C[dark_background]:-${C[background]}}"
+term_fg="${C[foreground]:-${C[color7]}}"
+term_cursor="${C[cursor]:-${C[foreground]}}"
+
 {
   echo "[colors-dark]"
   echo "# Written by kestrel-theme-set-foot from the active theme. Do not edit."
   # foot 1.28 takes bare hex (no '#'), and the calendar's frost: translucent
   # paper over the compositor's backdrop blur.
-  echo "alpha=0.92"
+  echo "alpha=0.88"
   echo "blur=yes"
-  echo "background=${C[background]#\#}"
-  echo "foreground=${C[foreground]#\#}"
-  echo "cursor=${C[foreground]#\#} ${C[cursor]#\#}"
+  # One step off the pure surface, the way the calendar card sits above the
+  # wallpaper instead of being white paper on it.
+  echo "background=${term_bg#\#}"
+  echo "foreground=${term_fg#\#}"
+  echo "cursor=${term_fg#\#} ${term_cursor#\#}"
   echo "selection-background=${C[selection]#\#}"
-  echo "selection-foreground=${C[foreground]#\#}"
+  echo "selection-foreground=${term_fg#\#}"
   i=0
   for i in 0 1 2 3 4 5 6 7; do
     [[ -n ${C[color$i]:-} ]] && echo "regular$i=${C[color$i]#\#}"
