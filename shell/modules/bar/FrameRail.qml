@@ -125,11 +125,66 @@ Item {
             RailZone { id: hStart; anchors.fill: parent; ids: root.rail.start; horizontal: true; align: "start"; spacing: root.gap; delegate: root.delegate }
             // `center` is the one zone key both orientations read, so gate it to
             // this one; the hidden orientation must instantiate no widgets.
-            RailZone {
-                anchors.fill: parent; ids: root.horizontal ? root.rail.center : []; horizontal: true; align: "center"; spacing: root.gap; delegate: root.delegate
-                // above the end zones: on a rail too short for all three, the
-                // dock overlaps its neighbours instead of hiding under them.
+            // The centre lane is split the way the reference bar reads: clock
+            // and climate are the permanent anchors and sit on the bar's actual
+            // midpoint, while the transient flags hang to their lead side. That
+            // way revealing a flag never moves the clock.
+            Item {
+                id: centreAnchor
+                anchors.fill: parent
                 z: 1
+
+                readonly property var anchorIds: ["clock", "weather"]
+                readonly property var rollover: (root.rail.center || []).filter(function (id) { return anchorIds.indexOf(id) === -1 })
+
+                Row {
+                    id: anchorRow
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: root.gap
+
+                    Repeater {
+                        model: root.horizontal ? centreAnchor.anchorIds : []
+
+                        Loader {
+                            id: anchorLoader
+                            required property string modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: root.delegate !== null
+                            sourceComponent: root.delegate
+
+                            onLoaded: if (item) {
+                                item.widgetId = modelData;
+                                if ("zoneAvail" in item) item.zoneAvail = Qt.binding(() => centreAnchor.width);
+                            }
+                        }
+                    }
+                }
+
+                Row {
+                    id: transientRow
+                    anchors.right: anchorRow.left
+                    anchors.rightMargin: root.gap * 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: root.gap
+
+                    Repeater {
+                        model: root.horizontal ? centreAnchor.rollover : []
+
+                        Loader {
+                            id: transientLoader
+                            required property string modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: root.delegate !== null
+                            sourceComponent: root.delegate
+
+                            onLoaded: if (item) {
+                                item.widgetId = modelData;
+                                if ("zoneAvail" in item) item.zoneAvail = Qt.binding(() => centreAnchor.width);
+                            }
+                        }
+                    }
+                }
             }
             RailZone { id: hEnd; anchors.fill: parent; ids: root.rail.end; horizontal: true; align: "end"; spacing: root.gap; delegate: root.delegate }
         }

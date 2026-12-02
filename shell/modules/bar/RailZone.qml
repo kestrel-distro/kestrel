@@ -41,12 +41,9 @@ Item {
     Loader {
         id: content
         sourceComponent: root.horizontal ? horizontalContent : verticalContent
-
         anchors.left: (root.horizontal && root.atStart) ? parent.left : undefined
         anchors.right: (root.horizontal && root.atEnd) ? parent.right : undefined
         anchors.horizontalCenter: (!root.horizontal || (!root.atStart && !root.atEnd)) ? parent.horizontalCenter : undefined
-        anchors.horizontalCenterOffset: (root.horizontal && root.centred)
-            ? root.centreShift(root.width, content.implicitWidth) : 0
 
         anchors.top: (!root.horizontal && root.atStart) ? parent.top : undefined
         anchors.bottom: (!root.horizontal && root.atEnd) ? parent.bottom : undefined
