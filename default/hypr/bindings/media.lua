@@ -32,3 +32,7 @@ o.bind("XF86Eject", "Eject media", "eject", { locked = true })
 o.bind("SHIFT + XF86AudioMute", "Switch audio output", "kestrel-audio-output-switch", { locked = true })
 o.bind("SHIFT + XF86AudioPause", "Switch media source", "kestrel-audio-source-switch", { locked = true })
 o.bind("SHIFT + XF86AudioPlay", "Switch media source", "kestrel-audio-source-switch", { locked = true })
+
+-- Mouse media keys, the way the desktop binds them: thumb buttons skip tracks.
+o.bind("SUPER + ALT + mouse:272", "Spotify previous track", "playerctl previous")
+o.bind("SUPER + ALT + mouse:273", "Spotify next track", "playerctl next")
