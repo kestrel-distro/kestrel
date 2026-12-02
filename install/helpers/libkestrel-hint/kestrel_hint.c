@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/prctl.h>
+#include <dlfcn.h>
 
 #include <errno.h>
 #include <stddef.h>
@@ -145,9 +146,26 @@ int kestrel_cold_self(void)
 	return advise_self_anon(MADV_COLD) >= 0 ? 0 : -1;
 }
 
+/* jemalloc keeps freed pages in per-thread caches and per-arena dirty bins, so
+ * glibc's malloc_trim is a no-op in a process that links it - which Quickshell
+ * does. Resolve mallctl at runtime and purge every arena when it is present. */
 int kestrel_trim(void)
 {
-	return malloc_trim(0);
+	int did = 0;
+
+	void* sym = dlsym(RTLD_DEFAULT, "mallctl");
+	if (sym != NULL) {
+		int (*mallctl_fn)(const char*, void*, size_t*, void*, size_t) = (int (*)(const char*, void*, size_t*, void*, size_t))sym;
+		mallctl_fn("thread.tcache.flush", NULL, NULL, NULL, 0);
+		/* MALLCTL_ARENAS_ALL: purge every arena, not just arena 0. */
+		if (mallctl_fn("arena.4096.purge", NULL, NULL, NULL, 0) == 0)
+			did = 1;
+	}
+
+	if (malloc_trim(0))
+		did = 1;
+
+	return did;
 }
 
 int kestrel_allow_reclaim(void)

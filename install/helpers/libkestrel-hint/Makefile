@@ -6,6 +6,7 @@
 CC ?= cc
 AR ?= ar
 CFLAGS ?= -O2 -Wall -Wextra -fPIC
+LDLIBS ?= -ldl
 PREFIX ?= /usr
 DESTDIR ?=
 
@@ -15,7 +16,7 @@ libkestrel-hint.a: kestrel_hint.o
 	$(AR) rcs $@ $^
 
 libkestrel-hint.so: kestrel_hint.o
-	$(CC) -shared -o $@ $^
+	$(CC) -shared -o $@ $^ $(LDLIBS)
 
 kestrel-hint: kestrel-hint.o kestrel_hint.o
 	$(CC) $(CFLAGS) -o $@ $^
