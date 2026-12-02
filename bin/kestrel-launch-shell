@@ -14,6 +14,28 @@
 # A package upgrade rewriting $KESTREL_PATH/shell would otherwise reload it
 # against a half-written tree, and that failed reload leaves a second engine
 # generation behind that turns the next restart's IPC kill into a crash.
+
+# Quickshell draws through Qt's RHI. Where the only GL device is llvmpipe (a
+# virtio-gpu without virgl, qxl, bochs, vkms), Mesa's gallium renderer
+# segfaults on the render thread at 1080p and takes the whole shell down with
+# it, which the session sees as a black screen. Qt's software RHI backend does
+# the same QML painting on the CPU without touching gallium; real GPUs keep GL.
+software_gl() {
+  local node driver
+
+  for node in /sys/class/drm/renderD*/device/driver; do
+    [[ -e $node ]] || continue
+    driver=$(basename "$(readlink -f "$node")")
+    case "$driver" in
+      virtio_gpu | qxl | bochs | vkms | vgem) return 0 ;;
+      *) return 1 ;;
+    esac
+  done
+
+  # No render node at all: there is no GL to use.
+  return 0
+}
+
 run_shell() {
   local startup_background
   startup_background=$(readlink -f "$HOME/.local/state/kestrel/current/background" 2>/dev/null)
@@ -23,7 +45,12 @@ run_shell() {
   local kpath="${KESTREL_PATH:-/usr/share/kestrel}"
   KESTREL_PATH="$kpath" "$kpath/bin/kestrel-theme-set-shell" >/dev/null 2>&1 || true
 
-  KESTREL_STARTUP_BACKGROUND="$startup_background" QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QSG_NO_DEPTH_BUFFER=1 QSG_RENDER_LOOP=basic QML_DISABLE_DISK_CACHE=1 \
+  local render_env=()
+  if software_gl; then
+    render_env=(QSG_RHI_BACKEND=software QT_QUICK_BACKEND=software)
+  fi
+
+  KESTREL_STARTUP_BACKGROUND="$startup_background" QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QSG_NO_DEPTH_BUFFER=1 QSG_RENDER_LOOP=basic QML_DISABLE_DISK_CACHE=1 "${render_env[@]}" \
     systemd-cat -t kestrel-shell -- quickshell -n -p "$KESTREL_PATH/shell" &
   shell_pid=$!
 
