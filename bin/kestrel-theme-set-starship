@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# kestrel:summary=Recolour the starship prompt from the active theme
+# kestrel:hidden=true
+
+# fish hands its prompt to starship (config/fish/config.fish: starship init),
+# so fish_color_* never reaches the prompt itself. starship.toml hardcodes
+# "cyan", which is why the ~> stub ignored the palette. This writes the shipped
+# prompt with the theme's accent in place of that cyan.
+
+kpath="${KESTREL_PATH:-/usr/share/kestrel}"
+template="$kpath/config/starship.toml"
+[[ -f $template ]] || exit 0
+
+colors=$(kestrel-theme-color --all 2>/dev/null) || exit 0
+declare -A C=()
+while IFS=$'\t' read -r key value; do
+  [[ -n $key ]] && C[$key]=$value
+done <<<"$colors"
+
+accent="${C[primary]:-}"
+faint="${C[outline]:-${C[onSurfaceVariant]:-}}"
+err="${C[error]:-}"
+[[ -n $accent ]] || exit 0
+
+target="${XDG_CONFIG_HOME:-$HOME/.config}/starship.toml"
+mkdir -p "$(dirname "$target")"
+
+sed -e "s/cyan/$accent/g" "$template" >"$target.tmp"
+
+# Status and comments stay quieter than the prompt itself.
+[[ -n $err ]] && sed -i "s/error_symbol = \"\\[✗\\](bold $accent)\"/error_symbol = \"[✗](bold $err)\"/" "$target.tmp"
+[[ -n $faint ]] && sed -i "s/style      = \"$accent\"/style      = \"$faint\"/" "$target.tmp"
+
+mv "$target.tmp" "$target"
