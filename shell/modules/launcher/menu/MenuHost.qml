@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import "../../../services"
 import "../../../Ryoku/Ui/Singletons"
@@ -58,9 +59,28 @@ PanelWindow {
         hostHeight: root.height
     }
 
+    // CLIs hand the menu a request file (dmenu select/input) before asking the
+    // surface to open; the surface reads it here and clears it, so a plain
+    // open still lands on the root menu.
+    FileView {
+        id: requestFile
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kestrel/menu-request.json"
+        watchChanges: false
+    }
+
+    function openRequested() {
+        const text = String(requestFile.text() || "").trim();
+        if (text.length > 0 && text.charAt(0) === "{") {
+            menu.open(text);
+            requestFile.setText("");
+            return;
+        }
+        menu.open('{"menu":"root"}');
+    }
+
     onActiveChanged: {
         if (root.active)
-            menu.open('{"menu":"root"}');
+            root.openRequested();
         else
             menu.close();
     }
