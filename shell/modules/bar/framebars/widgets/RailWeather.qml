@@ -54,7 +54,6 @@ Item {
         edge: root.edge
         scale: root.scale
         icon: "weather-clear-day"
-        label: root.text
         onClicked: root.menuRequested("weather", Qt.rect(0, 0, btn.width, btn.height))
     }
 }

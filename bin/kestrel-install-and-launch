@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# kestrel:summary=Install an app if missing, then launch it
+# kestrel:args=<name> <packages> <command>
+# kestrel:examples=kestrel install launch Bitwarden 'bitwarden bitwarden-cli' bitwarden
+# kestrel:requires-sudo=true
+# kestrel:hidden=true
+
+name="${1:-}"
+pkgs="${2:-}"
+launch="${3:-$1}"
+[[ -n $pkgs ]] || exit 1
+# shellcheck disable=SC2086
+kestrel-pkg-add $pkgs || exit 1
+exec setsid uwsm-app -- "$launch"

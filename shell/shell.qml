@@ -22,6 +22,7 @@ import "modules/bar"
 import "modules/sidebar"
 import "modules/dock"
 import "modules/launcher"
+import "modules/launcher/menu"
 import "modules/overview"
 import "modules/clipboard"
 import "./modules/phone" as Phone
@@ -395,8 +396,8 @@ ShellRoot {
                     launcherLoader.showNow = false;
                     if (launcherLoader.active) launcherHold.restart();
                 }
-                Launcher {
-                    screen: perScreen.modelData
+                MenuHost {
+                    modelData: perScreen.modelData
                     active: launcherLoader.showNow
                     onRequestClose: if (perScreen.st) perScreen.st.launcherOpen = false
                 }

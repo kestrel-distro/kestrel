@@ -155,7 +155,9 @@ Rectangle {
     // The theme's popup hairline is its accent at 45%, not the neutral outline:
     // a card that matched the bar's paper but not its accent read as foreign.
     border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
-    color: card.unifiedFrame ? "transparent" : Theme.surface
+    // Translucent paper over the popup's blurred backdrop.
+    color: card.unifiedFrame ? "transparent"
+        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.82)
     implicitHeight: card.animatedImplicitHeight
 
     // A hidden, unclamped copy of the body, used only to learn whether the real

@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# kestrel:summary=Install an app from a package list and stop
+# kestrel:args=<name> <packages...>
+# kestrel:examples=kestrel install app "LM Studio" lmstudio-bin
+# kestrel:requires-sudo=true
+# kestrel:hidden=true
+
+# The menu row passes a display name first; the rest are packages.
+shift || true
+(($# > 0)) || exit 1
+exec kestrel-pkg-add "$@"
