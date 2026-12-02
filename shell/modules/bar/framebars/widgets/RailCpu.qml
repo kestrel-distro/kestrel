@@ -63,6 +63,8 @@ Item {
         scale: root.scale
         label: root.text
         iconSize: 0
-        interactive: false
+        interactive: true
+        // The reference CPU chip opens the process monitor.
+        onClicked: Quickshell.execDetached(["setsid", "uwsm-app", "--", "xdg-terminal-exec", "btop"])
     }
 }

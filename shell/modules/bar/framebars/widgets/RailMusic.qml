@@ -39,7 +39,7 @@ Item {
         anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
         edge: root.edge
         scale: root.scale
-        onClicked: root.menuRequested("music", Qt.rect(btn.x, btn.y, btn.width, btn.height))
+        onClicked: root.menuRequested("media", Qt.rect(btn.x, btn.y, btn.width, btn.height))
 
         MusicBars {
             orient: root.vertical ? "horizontal" : "vertical"
