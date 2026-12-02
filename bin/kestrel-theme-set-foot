@@ -21,6 +21,18 @@ done < <(kestrel-theme-color --file "$colors_toml" --all 2>/dev/null)
 
 term_bg="${C[dark_background]:-${C[background]}}"
 term_fg="${C[foreground]:-${C[color7]}}"
+
+# The calendar's glass dims the blurred wallpaper under it (brightness -0.10 in
+# WidgetGlass) before washing the surface over it. foot only controls its own
+# colour, so the same effect comes from darkening the terminal background and
+# keeping the alpha low.
+darken_hex() {
+  local hex=${1#\#}
+  [[ $hex =~ ^[0-9a-fA-F]{6}$ ]] || { printf '%s' "$1"; return; }
+  local r=$((16#${hex:0:2})) g=$((16#${hex:2:2})) b=$((16#${hex:4:2}))
+  printf '#%02X%02X%02X' $((r * 92 / 100)) $((g * 92 / 100)) $((b * 92 / 100))
+}
+term_bg=$(darken_hex "$term_bg")
 term_cursor="${C[cursor]:-${C[foreground]}}"
 
 {
@@ -31,7 +43,7 @@ term_cursor="${C[cursor]:-${C[foreground]}}"
   # Matched to the calendar glass: WidgetGlass lays a 0.38 surface wash over a
   # blurred wallpaper crop, so the terminal needs to be far more see-through
   # than an 0.88 paper sheet to read as the same material.
-  echo "alpha=0.62"
+  echo "alpha=0.40"
   echo "blur=yes"
   # One step off the pure surface, the way the calendar card sits above the
   # wallpaper instead of being white paper on it.
