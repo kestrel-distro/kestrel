@@ -1086,9 +1086,9 @@ Item {
       if (root.guardsPending) Qt.callLater(function() { root.evaluateGuards() })
     }
   }
-  // The card is drawn in the menu's own surface (MenuHost), glued to the
-  // top-left the way the calendar drops from the bar: same paper, same accent
-  // hairline, same radius. No second window is created for it.
+  // The card is drawn in the menu's own surface (MenuHost) and centred, as the
+  // calendar card is: the same translucent paper, one soft hairline, no frame
+  // shadow. No second window is created for it.
   Rectangle {
     id: panel
     readonly property int availableCardWidth: root.hostWidth
@@ -1099,14 +1099,15 @@ Item {
       if (open && maxRowsHeight < 0) maxRowsHeight = root.visibleRowsHeight
     }
 
-    x: Style.gapsOut
-    y: Style.gapsOut
+    anchors.horizontalCenter: parent.horizontalCenter
+    y: Math.round((root.hostHeight - height) / 2)
     width: root.cardWidth
     height: root.cardHeight
     radius: Style.cornerRadius
-    color: root.background
-    border.width: Math.max(1, Style.normalBorderWidth)
-    border.color: root.border
+    // Calendar paper: the same translucency, so the desktop reads through it.
+    color: Qt.rgba(root.background.r, root.background.g, root.background.b, 0.82)
+    border.width: 1
+    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
     opacity: open ? 1 : 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1269,6 +1270,18 @@ Item {
               color: row.hasCursor ? root.selectedBackground : "transparent"
               borderSpec: row.hasCursor ? root.selectedBorderSpec : Border.none()
 
+              // One hairline per row: the list is ruled, not boxed.
+              Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: root.rowReservedBorderLeft + Style.space(8)
+                anchors.rightMargin: root.rowReservedBorderLeft + Style.space(8)
+                height: 1
+                visible: row.index < root.displayModel.count - 1
+                color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.07)
+              }
+
               Rectangle {
                 visible: false
                 width: Style.space(4)
@@ -1315,7 +1328,7 @@ Item {
               Column {
                 id: contentColumn
                 anchors.left: row.hasIcon ? iconText.right : parent.left
-                anchors.leftMargin: row.hasIcon ? Style.space(6) : root.rowReservedBorderLeft + Style.space(18)
+                anchors.leftMargin: row.hasIcon ? Style.space(6) : Style.space(36) + Style.space(6)
                 anchors.right: trail.left
                 anchors.rightMargin: Style.space(6)
                 anchors.verticalCenter: parent.verticalCenter
