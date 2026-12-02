@@ -44,6 +44,33 @@ Singleton {
     readonly property string condition: root.current ? Model.labelFor(root.current.code) : ""
     readonly property string glyph: root.current ? Model.glyphFor(root.current.code) : "cloud"
 
+    // Kestrel runs no ryoku-shell daemon, so the socket never answers. When no
+    // frame has arrived shortly after start, ask the CLI for the same shape; the
+    // card cannot tell the difference.
+    property bool sawDaemonFrame: false
+
+    function fetchFallback() {
+        if (root.sawDaemonFrame || fallback.running)
+            return;
+        fallback.running = true;
+    }
+
+    Process {
+        id: fallback
+        command: ["kestrel-weather-json", Config.weatherLocation]
+        stdout: StdioCollector {
+            waitForEnd: true
+            onStreamFinished: if (text.trim().length > 0) root.apply(text)
+        }
+    }
+
+    Timer {
+        id: fallbackTimer
+        interval: 5000
+        running: true
+        onTriggered: if (root.status !== "loaded") root.fetchFallback()
+    }
+
     function apply(line) {
         try {
             const f = JSON.parse(line);
@@ -58,7 +85,11 @@ Singleton {
     }
 
     // The error-state Retry button re-kicks the daemon's poll.
-    function retry() { root.send("weather.retry", {}); }
+    function retry() {
+        root.send("weather.retry", {});
+        if (!root.sawDaemonFrame)
+            root.fetchFallback();
+    }
 
     // Switch the temperature unit from the surface. The persisted weatherUnit is
     // patched through the daemon's settings seam (the sole writer of shell.json,

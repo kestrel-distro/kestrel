@@ -1,0 +1,71 @@
+#!/bin/bash
+
+# kestrel:summary=Print a weather frame as JSON for the shell's weather card
+# kestrel:args=[location]
+# kestrel:hidden=true
+
+# The card expects the frame the Ryoku daemon pushes. Kestrel has no daemon, so
+# this maps wttr.in's j1 report onto the same keys and the card renders it
+# verbatim.
+
+place="${1:-$(kestrel-weather-location 2>/dev/null)}"
+if [[ -z $place ]]; then
+  jq -nc '{status:"error", error:"No weather location set.", errorKind:"config"}'
+  exit 0
+fi
+
+query=$(jq -rn --arg place "$place" '$place | @uri')
+raw=$(curl -fsS --max-time 6 "https://wttr.in/${query}?format=j1" 2>/dev/null)
+if [[ -z $raw ]]; then
+  jq -nc '{status:"error", error:"Could not reach the weather service.", errorKind:"network"}'
+  exit 0
+fi
+
+printf '%s' "$raw" | jq -c --arg place "$place" '
+  def n: tonumber? // 0;
+  . as $w
+  | ($w.current_condition[0]) as $c
+  | ($w.weather[0]) as $d
+  | ($w.nearest_area[0].areaName[0].value // $place) as $city
+  | ($d.astronomy[0]) as $astro
+  | {
+      status: "loaded",
+      hasData: true,
+      location: $city,
+      city: $city,
+      updatedAt: ($c.localObsDateTime // ""),
+      current: {
+        temperature: (($c.temp_C | n) | tostring) + "°C",
+        temp: ($c.temp_C | n),
+        feels: ($c.FeelsLikeC | n),
+        feelsLike: (($c.FeelsLikeC | n) | tostring) + "°",
+        humidity: ($c.humidity | n),
+        windValue: ($c.windspeedKmph | n),
+        windUnits: "km/h",
+        windDir: ($c.winddir16Point // ""),
+        pressure: ($c.pressure | n),
+        visibility: ($c.visibility | n),
+        precip: ($c.precipMM | n),
+        precipProb: (($d.hourly[0].chanceofrain // 0) | n),
+        code: ($c.weatherCode | n),
+        condition: ($c.weatherDesc[0].value // ""),
+        isDay: true,
+        high: ($d.maxtempC | n),
+        low: ($d.mintempC | n),
+        sunrise: ($astro.sunrise // ""),
+        sunset: ($astro.sunset // "")
+      },
+      hourly: [ ($d.hourly // [])[] | {
+        time: (.time | n),
+        temp: (.tempC | n),
+        code: (.weatherCode | n),
+        precip: (.precipMM | n),
+        precipProb: (.chanceofrain | n)
+      } ],
+      daily: [ ($w.weather // [])[] | {
+        date: .date,
+        min: (.mintempC | n),
+        max: (.maxtempC | n),
+        code: (.hourly[4].weatherCode | n)
+      } ]
+    }'
