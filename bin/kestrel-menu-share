@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# kestrel:summary=Open the share menu
+# kestrel:hidden=true
+
+exec kestrel-menu toggle share

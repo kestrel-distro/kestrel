@@ -64,7 +64,6 @@ Item {
         edge: root.edge
         scale: root.scale
         icon: "notification-alert"
-        label: String(root.count)
         onClicked: Updates.check()
     }
 }

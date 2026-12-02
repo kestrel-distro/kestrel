@@ -1,0 +1,7 @@
+module kestrel.launcher.menu
+singleton Style 1.0 Style.qml
+singleton ShellColors 1.0 ShellColors.qml
+singleton Util 1.0 Util.qml
+singleton Border 1.0 Border.qml
+MenuHost 1.0 MenuHost.qml
+AppLibrary 1.0 AppLibrary.qml

@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# kestrel:summary=Set the default terminal for xdg-terminal-exec
+# kestrel:args=<terminal>
+# kestrel:examples=kestrel default terminal alacritty
+# kestrel:hidden=true
+
+term="${1:-}"
+[[ -n $term ]] || exit 1
+case "$term" in
+alacritty) desktop="Alacritty.desktop" ;;
+foot) desktop="foot.desktop" ;;
+ghostty) desktop="com.mitchellh.ghostty.desktop" ;;
+kitty) desktop="kitty.desktop" ;;
+*) desktop="$term" ;;
+esac
+config="${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list"
+mkdir -p "$(dirname "$config")"
+printf '%s\n' "$desktop" >"$config"

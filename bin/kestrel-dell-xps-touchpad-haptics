@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# kestrel:summary=Set haptic feedback strength on a Dell XPS touchpad
+# kestrel:args=[set <low|mid|high>]
+# kestrel:hidden=true
+
+# Only the Dell XPS haptic pads expose this sysfs node; elsewhere the call is a
+# no-op so a menu row pointing here never fails on other hardware.
+node=""
+for candidate in /sys/class/input/input*/device/haptics_*; do
+  [[ -e $candidate ]] && node=$candidate && break
+done
+[[ -n $node ]] || exit 0
+
+level="${2:-mid}"
+case "$level" in
+low) value=1 ;;
+mid) value=2 ;;
+high) value=3 ;;
+*) exit 1 ;;
+esac
+printf '%s\n' "$value" | sudo tee "$node" >/dev/null

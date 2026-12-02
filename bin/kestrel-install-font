@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# kestrel:summary=Install a font package or adopt a downloaded font family
+# kestrel:args=<font|package>
+# kestrel:examples=kestrel install font ttf-jetbrains-mono-nerd
+# kestrel:hidden=true
+
+target="${1:-}"
+[[ -n $target ]] || exit 1
+if pacman -Si -- "$target" >/dev/null 2>&1; then
+  exec sudo pacman -S --noconfirm --needed -- "$target"
+fi
+# A family name instead of a package: hand it to the font picker.
+exec kestrel-font-set "$target"
