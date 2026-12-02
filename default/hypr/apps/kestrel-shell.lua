@@ -22,3 +22,8 @@ hl.layer_rule({ match = { namespace = "^kestrel-background$" }, no_anim = true, 
 -- Dev gallery is the main shell workbench; open it maximized like
 -- SUPER+ALT+F so component previews have the whole workspace.
 o.window({ class = "^org.quickshell$", title = "^Kestrel shell – dev gallery$" }, { maximize = true })
+
+-- The terminal is the calendar's material too: translucent paper over a
+-- frosted backdrop. Tiles drop blur by default (opaque-tile-no-blur), so foot
+-- opts back in and carries its own alpha.
+hl.window_rule({ name = "foot-frost", match = { class = "^(foot|footclient)$" }, blur = true, opacity = "0.94 0.90" })
