@@ -29,18 +29,6 @@ Item {
         return n > 0 ? r.size * bar.railScale : 0;
     }
 
-    // A rail's drawn band thickness: its size when it is on and holds widgets,
-    // else 0. Side rails inset by the top and bottom bands so they clear those
-    // bands at the shared corners instead of overlapping their widgets.
-    function bandOf(edge) {
-        const r = bar.frameBars.rails[edge];
-        if (!r || r.enabled !== true) return 0;
-        const zs = edge === "top" || edge === "bottom" ? ["start", "center", "end"] : ["top", "center", "bottom"];
-        let n = 0;
-        for (const z of zs) n += (r[z] || []).length;
-        return n > 0 ? r.size * bar.railScale : 0;
-    }
-
     Repeater {
         model: ["top", "left", "bottom", "right"]
 
