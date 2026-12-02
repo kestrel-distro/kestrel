@@ -8,6 +8,14 @@ colors_toml=$HOME/.local/state/kestrel/current/theme/colors.toml
 
 kpath="${KESTREL_PATH:-/usr/share/kestrel}"
 template="$kpath/config/fastfetch/config.jsonc"
+
+# The bird renders at half the About artwork's size: the full 38-column mark
+# dominates the sheet next to an 11-line module list.
+branding="${XDG_CONFIG_HOME:-$HOME/.config}/kestrel/branding"
+if [[ -f $kpath/icon-half.txt ]]; then
+  mkdir -p "$branding"
+  cp "$kpath/icon-half.txt" "$branding/about-half.txt"
+fi
 [[ -f $template ]] || exit 0
 
 accent=$(kestrel-theme-color --file "$colors_toml" accent 2>/dev/null)
@@ -18,5 +26,6 @@ target="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
 mkdir -p "$(dirname "$target")"
 
 # The logo takes the accent so the bird is the theme's colour, not a fixed one.
-sed -E "s/\"color\": *\\{ *\"1\": *\"[^\"]*\" *\\}/\"color\": { \"1\": \"$accent\" }/" "$template" >"$target.tmp" &&
+sed -E -e "s/\"color\": *\{ *\"1\": *\"[^\"]*\" *\}/\"color\": { \"1\": \"$accent\" }/" \
+    -e "s#branding/about\.txt#branding/about-half.txt#" "$template" >"$target.tmp" &&
   mv "$target.tmp" "$target"
