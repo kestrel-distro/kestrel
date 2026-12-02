@@ -157,7 +157,7 @@ Rectangle {
     border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
     // Translucent paper over the popup's blurred backdrop.
     color: card.unifiedFrame ? "transparent"
-        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.72)
+        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
     implicitHeight: card.animatedImplicitHeight
 
     // A hidden, unclamped copy of the body, used only to learn whether the real
@@ -329,14 +329,15 @@ Rectangle {
             }
         }
 
-        // Summary: bold, wraps.
+        // Summary: the calendar's display face, same as the month heading, so a
+        // notification and a widget card read as one material.
         Text {
             width: parent.width
             text: card.n().summary || ""
             color: Theme.onSurface
-            font.family: Theme.fontPrimary
+            font.family: Theme.display
             font.pixelSize: Theme.fontMd * card.us
-            font.weight: Font.Bold
+            font.weight: Font.Medium
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
         }
 

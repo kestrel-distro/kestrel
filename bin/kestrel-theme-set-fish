@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# kestrel:summary=Recolour the fish prompt from the active theme
+# kestrel:hidden=true
+
+# fish colours its own prompt (cwd, symbol, suggestions) from fish_color_*
+# variables, not from the terminal palette alone. Without this the prompt keeps
+# whatever the shell defaults are and stops matching the rest of the desktop.
+
+colors=$(kestrel-theme-color --all 2>/dev/null) || exit 0
+declare -A C=()
+while IFS=$'\t' read -r key value; do
+  [[ -n $key ]] && C[$key]=$value
+done <<<"$colors"
+
+fg="${C[onSurface]:-${C[foreground]:-}}"
+accent="${C[primary]:-}"
+faint="${C[outline]:-${C[onSurfaceVariant]:-}}"
+bg="${C[surface]:-${C[background]:-}}"
+err="${C[error]:-}"
+[[ -n $fg && -n $accent ]] || exit 0
+
+target="${XDG_CONFIG_HOME:-$HOME/.config}/fish/conf.d/kestrel-theme.fish"
+mkdir -p "$(dirname "$target")"
+
+cat >"$target" <<COLORS
+# Written by kestrel-theme-set-fish from the active theme. Do not edit.
+set -g fish_color_normal $fg
+set -g fish_color_command $accent
+set -g fish_color_param $fg
+set -g fish_color_cwd $accent
+set -g fish_color_cwd_root $err
+set -g fish_color_autosuggestion $faint
+set -g fish_color_comment $faint
+set -g fish_color_error $err
+set -g fish_color_selection --background=$bg
+set -g fish_color_search_match --background=$faint
+set -g fish_color_operator $accent
+set -g fish_color_escape $faint
+set -g fish_color_redirection $fg
+COLORS
