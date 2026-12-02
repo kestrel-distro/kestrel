@@ -14,6 +14,12 @@ src="$kpath/icon.txt"
 out="${1:-$kpath/icon-half.txt}"
 [[ -f $src ]] || { echo "missing $src" >&2; exit 1; }
 
+# The shipped half mark is hand-drawn now; a regeneration would flatten it.
+if [[ -f $out && ${1:-} != "" ]] && [[ -z ${KESTREL_ICON_HALF_FORCE:-} ]]; then
+  echo "refusing to overwrite $out (set KESTREL_ICON_HALF_FORCE=1)" >&2
+  exit 1
+fi
+
 python3 - "$src" "$out" <<'PY'
 import sys
 from PIL import Image
