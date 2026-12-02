@@ -127,8 +127,6 @@ Item {
             // this one; the hidden orientation must instantiate no widgets.
             RailZone {
                 anchors.fill: parent; ids: root.horizontal ? root.rail.center : []; horizontal: true; align: "center"; spacing: root.gap; delegate: root.delegate
-                leadExtent: hStart.implicitWidth
-                tailExtent: hEnd.implicitWidth
                 // above the end zones: on a rail too short for all three, the
                 // dock overlaps its neighbours instead of hiding under them.
                 z: 1

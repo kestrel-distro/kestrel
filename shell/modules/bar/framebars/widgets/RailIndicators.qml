@@ -20,7 +20,12 @@ Item {
     // pointer handler.
     readonly property bool barHovered: {
         const st = ShellState.forActive();
-        return st ? st.barHovered === true : false;
+        return root.localHover || (st ? st.barHovered === true : false);
+    }
+    property bool localHover: false
+
+    HoverHandler {
+        onHoveredChanged: root.localHover = hovered
     }
     signal actionRequested(string id)
 
