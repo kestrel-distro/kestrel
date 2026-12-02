@@ -171,5 +171,11 @@ if [[ -n $still ]]; then
   # still reads <config>/ryoku/wallpaper, and a nested path left the desktop
   # on the compile-time fallback background.
   mkdir -p "$(dirname "$SHELL_CONFIG")"
-  printf '%s\n' "$still" >"$(dirname "$SHELL_CONFIG")/wallpaper"
+  # Resolve through the current-theme symlink: the same URL for both themes
+  # means QML sees no source change and keeps painting the old picture.
+  printf '%s\n' "$(readlink -f "$still")" >"$(dirname "$SHELL_CONFIG")/wallpaper"
 fi
+
+# The shell watches shell.json, but a replaced file can land between two watch
+# events; ask it to re-read so the palette always matches the theme just set.
+quickshell ipc call shell reloadPalette >/dev/null 2>&1 || true

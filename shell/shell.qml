@@ -951,6 +951,9 @@ ShellRoot {
                 ShellState.requestSurfaceActive(id, undefined);
         }
         function closeSurface(mon: string, id: string): void { ShellState.closeSurface(id, mon); }
+        // The theme applier writes shell.json; asking the shell to re-read it
+        // means a switch can never leave a stale palette painted.
+        function reloadPalette(): void { Config.refreshThemePalette(); }
         // `kestrel-shell shell toggle <id>` is what every keybind and CLI wrapper
         // sends (the clipboard manager among them). The id carries a "kestrel."
         // prefix; toggleSurface speaks the bare name.

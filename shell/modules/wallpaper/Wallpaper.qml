@@ -46,8 +46,10 @@ Item {
         return "/usr/share/kestrel/themes/titan-dark/backgrounds/0-titan.jpg";
     }
     readonly property string wallpaperPath: frame.path.length > 0 ? frame.path : stillPath
+    // No query string: Qt's file handler refuses file:// URLs with one
+    // ("Cannot open"), and every theme still has its own file name anyway.
     readonly property string wallpaperUrl: wallpaperPath.length > 0
-        ? "file://" + wallpaperPath + "?v=" + frame.revision + (frame.path.length > 0 ? "" : "-still") : ""
+        ? "file://" + wallpaperPath : ""
 
     FileView {
         id: still
