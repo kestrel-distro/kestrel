@@ -70,7 +70,10 @@ Item {
 
     // Hover proximity over the band (only the edge strip is reachable while the
     // bar is hidden, since the overlay mask exposes just that 1px there).
-    HoverHandler { id: bandHover }
+    HoverHandler {
+        id: bandHover
+        onHoveredChanged: RailHover.setEdge(root.edge, hovered)
+    }
 
     // The reachable edge while the band is hidden: a hairline strip that keeps
     // its own hover handler alive, so proximity can reveal a bar whose surface
