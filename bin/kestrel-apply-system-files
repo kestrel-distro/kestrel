@@ -105,6 +105,10 @@ for hook in "$src"/default/systemd/system-sleep/*; do
 done
 copy_tree "$src/default/xdg-terminal-exec" /usr/share/xdg-terminal-exec 644
 
+# Identity: the OS names itself, not the Arch it is built on.
+install_file "$src/default/os-release" /etc/os-release
+ln -sfn /etc/os-release /usr/lib/os-release
+
 install_file "$src/default/fontconfig/conf.avail/50-kestrel.conf" /usr/share/fontconfig/conf.avail/50-kestrel.conf
 ln -sfn /usr/share/fontconfig/conf.avail/50-kestrel.conf /etc/fonts/conf.d/50-kestrel.conf
 
