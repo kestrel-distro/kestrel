@@ -1,19 +1,50 @@
 #!/bin/bash
 
-# kestrel:summary=Apply current Kestrel theme colors to running Foot terminals
+# kestrel:summary=Write the active theme's Foot palette and repaint running terminals
 # kestrel:hidden=true
 
 colors_toml=$HOME/.local/state/kestrel/current/theme/colors.toml
+theme_dir=$(dirname "$colors_toml")
+foot_ini="$theme_dir/foot.ini"
 
-if [[ ! -f $colors_toml ]] || ! pgrep -x 'foot|footclient' >/dev/null; then
-  exit 0
-fi
+[[ -f $colors_toml ]] || exit 0
+
+# The palette file is what foot.ini includes and what kestrel-footclient passes
+# to new clients, so it has to exist even when no terminal is running: a
+# terminal opened after a switch must not read the previous theme.
+declare -A C
+while IFS=$'\t' read -r key value; do
+  C[$key]="$value"
+done < <(kestrel-theme-color --file "$colors_toml" --all 2>/dev/null)
+
+[[ -n ${C[background]:-} ]] || exit 0
+
+{
+  echo "[colors-dark]"
+  echo "# Written by kestrel-theme-set-foot from the active theme. Do not edit."
+  # The calendar's frost: paper that lets the desktop through.
+  echo "alpha=0.92"
+  echo "background=${C[background]}"
+  echo "foreground=${C[foreground]:-${C[color7]}}"
+  echo "cursor=${C[cursor]:-${C[foreground]}}"
+  echo "selection-background=${C[selection]:-${C[color8]}}"
+  echo "selection-foreground=${C[foreground]:-${C[color7]}}"
+  local i
+  for i in 0 1 2 3 4 5 6 7; do
+    [[ -n ${C[color$i]:-} ]] && echo "regular$i=${C[color$i]}"
+  done
+  for i in 8 9 10 11 12 13 14 15; do
+    [[ -n ${C[color$i]:-} ]] && echo "bright$((i - 8))=${C[color$i]}"
+  done
+} >"$foot_ini.tmp" && mv "$foot_ini.tmp" "$foot_ini"
+
+# Running terminals take the new palette over OSC; the server owns no tty, so
+# each client's stdout is the channel.
+pgrep -x 'foot|footclient' >/dev/null || exit 0
 
 foot_osc=$(kestrel-theme-osc "$colors_toml")
 [[ -n $foot_osc ]] || exit 0
 
-# The server (`foot`) owns no tty; each `footclient` owns its own. Include the
-# client itself, and any children a server was started with.
 for foot_pid in $(pgrep -x 'foot|footclient'); do
   for client_pid in "$foot_pid" $(pgrep -P "$foot_pid"); do
     tty=$(readlink "/proc/$client_pid/fd/1" 2>/dev/null)

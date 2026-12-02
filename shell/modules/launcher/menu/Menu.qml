@@ -1222,7 +1222,9 @@ Item {
             anchors.leftMargin: Style.space(36) + Style.space(6)
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.filterText || (root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…"))
+            // The field is a field: it keeps its prompt while a submenu is open,
+            // and shows the query once there is one.
+            text: root.filterText || (root.dmenuActive ? (root.dmenuPrompt + "…") : "Go…")
             color: root.foreground
             opacity: root.filterText ? 1 : 0.58
             font.family: root.fontFamily
