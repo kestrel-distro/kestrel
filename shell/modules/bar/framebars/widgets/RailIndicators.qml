@@ -32,11 +32,40 @@ Item {
     // Pending reminders, read from the reminder CLI.
     property int reminderCount: 0
 
-    readonly property real chip: Math.max(16, 22 * root.scale)
-    readonly property real glyph: Math.max(10, 14 * root.scale)
+    // The reference bar keeps each status flag in a 21px slot regardless of
+    // the band's thickness; the parity scale would shrink these to nothing.
+    readonly property real chip: 21
+    readonly property real glyph: 15
 
     implicitWidth: strip.implicitWidth
     implicitHeight: strip.implicitHeight
+
+    function activate(id) {
+        switch (id) {
+        case "dnd":
+            Flags.dnd = !Flags.dnd;
+            break;
+        case "keep-awake":
+            Flags.keepAwake = !Flags.keepAwake;
+            break;
+        case "nightlight":
+            Nightlight.toggle();
+            break;
+        case "recording":
+            if (Recorder.active)
+                Recorder.stop();
+            break;
+        case "reminder":
+            Quickshell.execDetached(["kestrel-menu", "toggle", "reminders"]);
+            break;
+        case "dictation":
+            Quickshell.execDetached(["hyprctl", "dispatch", "global:dictationToggle"]);
+            break;
+        case "ocr":
+            Quickshell.execDetached(["kestrel-capture-text"]);
+            break;
+        }
+    }
 
     function readReminders(text) {
         try {
@@ -100,12 +129,10 @@ Item {
                 }
 
                 MouseArea {
+                    id: chipPress
                     anchors.fill: parent
-                    cursorShape: chipItem.modelData.action ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        if (chipItem.modelData.id === "ocr")
-                            Quickshell.execDetached(["kestrel-capture-text"]);
-                    }
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.activate(chipItem.modelData.id)
                 }
             }
         }
