@@ -91,7 +91,7 @@ payload=$(perl -MEncode=decode -MJSON::PP=encode_json,decode_json -e '
 request_dir="${XDG_RUNTIME_DIR:-/tmp}/kestrel"
 mkdir -p "$request_dir"
 printf '%s' "$payload" >"$request_dir/menu-request.json"
-kestrel-menu toggle menu >/dev/null 2>&1 || true
+kestrel-menu open menu >/dev/null 2>&1 || true
 
 while [[ ! -e $done_file ]]; do
   sleep 0.05

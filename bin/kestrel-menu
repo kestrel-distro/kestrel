@@ -16,10 +16,15 @@ action="${1:-toggle}"
 name="${2:-root}"
 
 case "$action" in
-  toggle|open|show)
+  toggle)
     # The launcher reads any pending menu request from its runtime file, so
     # every menu name lands on the same surface.
     exec quickshell -p "$cfg" ipc call shell openSurface "" launcher
+    ;;
+  open|show)
+    # Show without flipping: a CLI that already wrote a request must not close
+    # the surface it is about to fill.
+    exec quickshell -p "$cfg" ipc call shell showSurface "" launcher
     ;;
   *)
     exit 0

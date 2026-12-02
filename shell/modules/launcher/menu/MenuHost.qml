@@ -65,11 +65,20 @@ PanelWindow {
     FileView {
         id: requestFile
         path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kestrel/menu-request.json"
-        watchChanges: false
+        watchChanges: true
     }
 
+    // FileView loads asynchronously, so the first read after activation is
+    // usually empty; the request is honoured once the file has loaded.
+    property bool pendingOpen: false
+
     function openRequested() {
+        if (!root.pendingOpen)
+            return;
         const text = String(requestFile.text() || "").trim();
+        if (text.length === 0 && !requestFile.loaded)
+            return;
+        root.pendingOpen = false;
         if (text.length > 0 && text.charAt(0) === "{") {
             menu.open(text);
             requestFile.setText("");
@@ -78,11 +87,31 @@ PanelWindow {
         menu.open('{"menu":"root"}');
     }
 
+    Connections {
+        target: requestFile
+        function onLoadedChanged() { root.openRequested() }
+        // A second request while the surface is already open (a CLI handing the
+        // menu a new list) fills the same card instead of being dropped.
+        function onTextChanged() {
+            if (!root.active)
+                return;
+            const text = String(requestFile.text() || "").trim();
+            if (text.length > 0 && text.charAt(0) === "{") {
+                menu.open(text);
+                requestFile.setText("");
+            }
+        }
+    }
+
     onActiveChanged: {
-        if (root.active)
+        if (root.active) {
+            root.pendingOpen = true;
+            requestFile.reload();
             root.openRequested();
-        else
+        } else {
+            root.pendingOpen = false;
             menu.close();
+        }
     }
 
     MouseArea {
