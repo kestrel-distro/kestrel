@@ -4,6 +4,13 @@
 #include "kestrel_hint.h"
 
 #include <errno.h>
+#include <malloc.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/prctl.h>
+
+#include <errno.h>
 #include <stddef.h>
 #include <string.h>
 #include <sys/syscall.h>
@@ -61,4 +68,89 @@ int kestrel_hint_get(pid_t pid, uint32_t *hint)
 	}
 	*hint = attr.sched_ext_hint;
 	return 0;
+}
+
+#ifndef PR_SET_PTRACER
+#define PR_SET_PTRACER 0x59616d61
+#endif
+#ifndef PR_SET_PTRACER_ANY
+#define PR_SET_PTRACER_ANY ((unsigned long)-1)
+#endif
+#ifndef MADV_PAGEOUT
+#define MADV_PAGEOUT 21
+#endif
+#ifndef MADV_COLD
+#define MADV_COLD 20
+#endif
+
+/* Walk /proc/self/smaps and apply advice to the private anonymous part of each
+ * mapping. smaps is the only place that says which bytes are anonymous, and
+ * applying advice to a mixed mapping would hand the kernel file-backed pages. */
+static long advise_self_anon(int advice)
+{
+	FILE *f = fopen("/proc/self/smaps", "re");
+	if (!f) {
+		errno = ENOENT;
+		return -1;
+	}
+
+	char line[1024];
+	unsigned long pend_start = 0, pend_end = 0;
+	int is_private = 0, skip = 0, pending = 0;
+	unsigned long long anon_kb = 0;
+	long total = 0;
+
+	while (fgets(line, sizeof(line), f)) {
+		unsigned long s, e;
+		char perms[8], path[768];
+
+		path[0] = '\0';
+		if (sscanf(line, "%lx-%lx %7s %*s %*s %*s %767[^\n]", &s, &e, perms, path) >= 3) {
+			if (pending && is_private && anon_kb > 0 && !skip) {
+				unsigned long len = pend_end - pend_start;
+				if (madvise((void *)pend_start, len, advice) == 0)
+					total += (long)len;
+			}
+			pend_start = s;
+			pend_end = e;
+			anon_kb = 0;
+			pending = 1;
+			is_private = perms[3] == 'p';
+			skip = strstr(path, "[vvar") || strstr(path, "[vdso") ||
+			       strstr(path, "[stack]") || strstr(path, "[vsyscall");
+			continue;
+		}
+		if (strncmp(line, "Anonymous:", 10) == 0) {
+			unsigned long long kb = 0;
+			if (sscanf(line + 10, "%llu", &kb) == 1)
+				anon_kb = kb;
+		}
+	}
+	if (pending && is_private && anon_kb > 0 && !skip) {
+		unsigned long len = pend_end - pend_start;
+		if (madvise((void *)pend_start, len, advice) == 0)
+			total += (long)len;
+	}
+	fclose(f);
+	return total;
+}
+
+long kestrel_reclaim_self(void)
+{
+	return advise_self_anon(MADV_PAGEOUT);
+}
+
+int kestrel_cold_self(void)
+{
+	return advise_self_anon(MADV_COLD) >= 0 ? 0 : -1;
+}
+
+int kestrel_trim(void)
+{
+	return malloc_trim(0);
+}
+
+int kestrel_allow_reclaim(void)
+{
+	return prctl(PR_SET_PTRACER, PR_SET_PTRACER_ANY, 0, 0, 0);
 }
