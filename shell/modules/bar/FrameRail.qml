@@ -72,7 +72,11 @@ Item {
     // bar is hidden, since the overlay mask exposes just that 1px there).
     HoverHandler {
         id: bandHover
-        onHoveredChanged: RailHover.setEdge(root.edge, hovered)
+        onHoveredChanged: {
+            const st = ShellState.forActive();
+            if (st)
+                st.barHovered = hovered;
+        }
     }
 
     // The reachable edge while the band is hidden: a hairline strip that keeps

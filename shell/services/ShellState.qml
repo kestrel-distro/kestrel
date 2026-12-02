@@ -243,6 +243,11 @@ Singleton {
             // bar toggle shortcut flips this to show or hide every edge at once.
             property bool barRevealed: true
 
+            // Pointer inside this monitor's rail band. Widgets that only speak
+            // while the bar is in use read it; it lives here for the same reason
+            // barRevealed does, so any widget can reach it without a proxy.
+            property bool barHovered: false
+
             // The visualiser's layer on this monitor. Whether it runs at all is the
             // persisted Config.enabled, so a restart and the Hub switch agree with it.
             property bool visualizerOverlay: false
