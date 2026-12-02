@@ -102,11 +102,11 @@ Item {
         { id: "nightlight", label: "Night light", icon: "nightlight", on: Nightlight.on },
         { id: "dnd", label: "Do not disturb", icon: "notification-disabled", on: Flags.dnd },
         { id: "keep-awake", label: "Keep awake", icon: "eye", on: Flags.keepAwake },
-        { id: "ocr", label: "Capture text", icon: "screenshot-monitor", on: true, action: true, pinned: true }
+        { id: "ocr", label: "Capture text", icon: "screenshot-monitor", on: false, action: true }
     ]
 
-    readonly property var orderedEntries: root.entries.filter(function (e) { return e.on !== true && e.pinned !== true })
-        .concat(root.entries.filter(function (e) { return e.on === true || e.pinned === true }))
+    readonly property var orderedEntries: root.entries.filter(function (e) { return e.on !== true })
+        .concat(root.entries.filter(function (e) { return e.on === true }))
 
     Row {
         id: strip
@@ -130,7 +130,7 @@ Item {
                     name: chipItem.modelData.icon
                     size: root.glyph
                     color: Theme.onSurface
-                    opacity: (chipItem.modelData.on || chipItem.modelData.pinned) ? 1 : (root.barHovered ? 0.45 : 0)
+                    opacity: (chipItem.modelData.on === true) ? 1 : (root.barHovered ? 0.45 : 0)
                 }
 
                 MouseArea {
