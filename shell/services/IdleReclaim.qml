@@ -31,6 +31,11 @@ Singleton {
         if (typeof Quickshell.reclaimMemory !== "function")
             return;
 
+        // Ask the compositor to page its own heap out; it cannot be reached
+        // from here, and a control file is the agreed channel.
+        Quickshell.execDetached(["sh", "-c",
+            "mkdir -p \"$XDG_RUNTIME_DIR/kestrel\" && : > \"$XDG_RUNTIME_DIR/kestrel/reclaim-request\""]);
+
         const bytes = Quickshell.reclaimMemory();
         if (bytes > 0) {
             root.reclaims++;
