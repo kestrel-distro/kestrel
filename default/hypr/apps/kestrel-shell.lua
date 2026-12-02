@@ -26,4 +26,4 @@ o.window({ class = "^org.quickshell$", title = "^Kestrel shell – dev gallery$"
 -- The terminal is the calendar's material too: translucent paper over a
 -- frosted backdrop. Tiles drop blur by default (opaque-tile-no-blur), so foot
 -- opts back in and carries its own alpha.
-hl.window_rule({ name = "foot-frost", match = { class = "^(foot|footclient)$" }, blur = true, opacity = "0.94 0.90" })
+hl.window_rule({ name = "foot-frost", match = { class = "^(foot|footclient)$" }, no_blur = false, opacity = "0.94 0.90" })
