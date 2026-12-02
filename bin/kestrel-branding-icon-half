@@ -1,0 +1,75 @@
+#!/bin/bash
+
+# kestrel:summary=Regenerate the half-size fastfetch mark from the vector emblem
+# kestrel:hidden=true
+# kestrel:requires=rsvg-convert
+
+# Renders shell/components/icons/kestrel-symbolic.svg, fills only pinhole gaps
+# (the emblem's real negative space stays open), then area-averages it down to
+# 22x11 cells and writes icon-half.txt.
+
+set -euo pipefail
+
+kpath="${KESTREL_PATH:-/usr/share/kestrel}"
+svg="$kpath/shell/components/icons/kestrel-symbolic.svg"
+out="${1:-$kpath/icon-half.txt}"
+[[ -f $svg ]] || { echo "missing $svg" >&2; exit 1; }
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+rsvg-convert -w 800 -h 800 "$svg" -o "$tmp/bird.png"
+
+python3 - "$tmp/bird.png" "$out" <<'PY'
+import sys
+from collections import deque
+from PIL import Image
+import numpy as np
+
+src, dst = sys.argv[1], sys.argv[2]
+im = Image.open(src).convert('RGBA')
+alpha = np.array(im)[:, :, 3]
+m = alpha > 128
+ys, xs = np.where(m)
+m = m[ys.min():ys.max()+1, xs.min():xs.max()+1]
+h, w = m.shape
+
+# label background pockets; keep the large ones (real negative space)
+seen = np.zeros((h, w), bool)
+regions = []
+for y in range(h):
+    for x in range(w):
+        if m[y, x] or seen[y, x]:
+            continue
+        dq = deque([(y, x)])
+        seen[y, x] = True
+        cells = []
+        while dq:
+            cy, cx = dq.popleft()
+            cells.append((cy, cx))
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ny, nx = cy + dy, cx + dx
+                if 0 <= ny < h and 0 <= nx < w and not m[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    dq.append((ny, nx))
+        regions.append(cells)
+regions.sort(key=len, reverse=True)
+filled = m.copy()
+for cells in regions[1:]:
+    if len(cells) < 0.004 * h * w:
+        for cy, cx in cells:
+            filled[cy, cx] = True
+
+cols = 22
+rows = max(6, round(cols * h / w / 2))
+small = np.array(Image.fromarray((filled * 255).astype('uint8')).resize((cols, rows * 2), Image.LANCZOS)).astype(float) / 255.0
+lines = []
+for r in range(rows):
+    line = ''
+    for c in range(cols):
+        up, lo = small[2 * r, c], small[2 * r + 1, c]
+        v = (up + lo) / 2
+        line += '█' if v >= 0.5 else (' ' if v <= 0.2 else ('▀' if up >= lo else '▄'))
+    lines.append(line.rstrip())
+open(dst, 'w').write('\n'.join(lines) + '\n')
+print(dst)
+PY
