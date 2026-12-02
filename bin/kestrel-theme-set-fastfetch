@@ -1,21 +1,19 @@
 #!/bin/bash
 
-# kestrel:summary=Write fastfetch's logo colour from the active theme's accent
+# kestrel:summary=Tint fastfetch's logo with the active theme's accent
 # kestrel:hidden=true
+
+# Writes ~/.config/fastfetch/config.jsonc from the shipped config with one
+# substitution: the logo colour becomes the theme accent. Nothing else in the
+# file is touched - in particular the logo's source path is left exactly as the
+# user has it, because rewriting it to artwork they do not have is how a theme
+# switch ends up replacing a working sheet with an empty one.
 
 colors_toml=$HOME/.local/state/kestrel/current/theme/colors.toml
 [[ -f $colors_toml ]] || exit 0
 
 kpath="${KESTREL_PATH:-/usr/share/kestrel}"
 template="$kpath/config/fastfetch/config.jsonc"
-
-# The bird renders at half the About artwork's size: the full 38-column mark
-# dominates the sheet next to an 11-line module list.
-branding="${XDG_CONFIG_HOME:-$HOME/.config}/kestrel/branding"
-if [[ -f $kpath/icon-half.txt ]]; then
-  mkdir -p "$branding"
-  cp "$kpath/icon-half.txt" "$branding/about-half.txt"
-fi
 [[ -f $template ]] || exit 0
 
 accent=$(kestrel-theme-color --file "$colors_toml" accent 2>/dev/null)
@@ -25,7 +23,22 @@ accent=$(kestrel-theme-color --file "$colors_toml" accent 2>/dev/null)
 target="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
 mkdir -p "$(dirname "$target")"
 
-# The logo takes the accent so the bird is the theme's colour, not a fixed one.
-sed -E -e "s/\"color\": *\{ *\"1\": *\"[^\"]*\" *\}/\"color\": { \"1\": \"$accent\" }/" \
-    -e "s#branding/about\.txt#branding/about-half.txt#" "$template" >"$target.tmp" &&
-  mv "$target.tmp" "$target"
+# Start from the live config when there is one, so a user's edits and their
+# logo path survive the switch; fall back to the shipped template otherwise.
+base=$target
+[[ -f $base ]] || base=$template
+
+sed -E "s/\"color\": *\{ *\"1\": *\"[^\"]*\" *\}/\"color\": { \"1\": \"$accent\" }/" \
+  "$base" >"$target.tmp" 2>/dev/null || { rm -f "$target.tmp"; exit 0; }
+
+# Never install a config fastfetch cannot parse: a broken sheet is worse than a
+# logo in the previous theme's colour.
+if command -v python3 >/dev/null 2>&1; then
+  python3 - "$target.tmp" <<'PY' || { rm -f "$target.tmp"; exit 0; }
+import json, re, sys
+text = open(sys.argv[1]).read()
+json.loads(re.sub(r'^\s*//[^\n]*', '', text, flags=re.M))
+PY
+fi
+
+mv "$target.tmp" "$target"
