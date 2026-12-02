@@ -72,6 +72,10 @@ Item {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
+        // Decode at the size actually painted: a 4K still on a 1080p output
+        // otherwise costs 33 MB of QImage per screen instead of 8.
+        sourceSize.width: root.screen ? root.screen.width : width
+        sourceSize.height: root.screen ? root.screen.height : height
         z: -1
     }
     readonly property string fit: frame.fit
