@@ -3,5 +3,9 @@ singleton Style 1.0 Style.qml
 singleton ShellColors 1.0 ShellColors.qml
 singleton Util 1.0 Util.qml
 singleton Border 1.0 Border.qml
+Menu 1.0 Menu.qml
 MenuHost 1.0 MenuHost.qml
 AppLibrary 1.0 AppLibrary.qml
+BorderSurface 1.0 BorderSurface.qml
+ConfirmDialog 1.0 ConfirmDialog.qml
+PointerMoveGate 1.0 PointerMoveGate.qml

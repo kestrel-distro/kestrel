@@ -99,17 +99,6 @@ PanelWindow {
         NumberAnimation { duration: Motion.rowReveal; easing.type: Motion.rowRevealCurve }
     }
 
-    // Frosted glass, the same backdrop treatment the calendar card uses: the
-    // wallpaper behind the toasts is blurred by the compositor, so a card reads
-    // as the same material family instead of a flat white rectangle.
-    Item {
-        id: blurRegion
-        anchors.fill: parent
-    }
-    Component.onCompleted: if (win.visible) win.BackgroundEffect.blurRegion = blurRegion
-    onVisibleChanged: win.BackgroundEffect.blurRegion = win.visible ? blurRegion : null
-    Component.onDestruction: win.BackgroundEffect.blurRegion = null
-
     // Newest-first card view, reconciled from Notifs.popups by id.
     ListModel { id: cards }
 
