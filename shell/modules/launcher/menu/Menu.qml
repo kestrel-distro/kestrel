@@ -2,6 +2,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
+import "../../../services"
 import "MenuModel.js" as MenuModel
 
 Item {
@@ -1089,6 +1091,23 @@ Item {
   // The card is drawn in the menu's own surface (MenuHost) and centred, as the
   // calendar card is: the same translucent paper, one soft hairline, no frame
   // shadow. No second window is created for it.
+  // The calendar's drop shadow, so the card sits above the desktop instead of
+  // lying on it as a flat plate.
+  MultiEffect {
+    source: panel
+    anchors.fill: panel
+    visible: panel.visible
+    shadowEnabled: true
+    shadowColor: Theme.shadow
+    shadowBlur: 1.0
+    shadowScale: 1.0
+    shadowVerticalOffset: 6
+    shadowHorizontalOffset: 0
+    blurMax: 32
+    autoPaddingEnabled: true
+    opacity: panel.opacity
+  }
+
   Rectangle {
     id: panel
     readonly property int availableCardWidth: root.hostWidth
@@ -1100,14 +1119,16 @@ Item {
     }
 
     anchors.horizontalCenter: parent.horizontalCenter
-    y: Math.round((root.hostHeight - height) / 2)
+    // Pinned, not centred: a search narrows the list, and a card that
+    // re-centres under the pointer on every keystroke moves the field away.
+    y: Math.round(root.hostHeight * 0.16)
     width: root.cardWidth
     height: root.cardHeight
     radius: Style.cornerRadius
     // Calendar paper: the same translucency, so the desktop reads through it.
-    color: Qt.rgba(root.background.r, root.background.g, root.background.b, 0.82)
+    color: Qt.rgba(root.background.r, root.background.g, root.background.b, 0.92)
     border.width: 1
-    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.10)
+    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
     opacity: open ? 1 : 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -1186,6 +1207,8 @@ Item {
 
       Column {
         anchors.fill: parent
+        anchors.margins: root.contentMargin
+        anchors.topMargin: root.contentMargin + Style.space(10)
         spacing: root.contentSpacing
 
         Rectangle {
@@ -1196,6 +1219,7 @@ Item {
 
           Text {
             anchors.left: parent.left
+            anchors.leftMargin: Style.space(36) + Style.space(6)
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: root.filterText || (root.dmenuActive ? (root.dmenuPrompt + "…") : ((root.item(root.activeMenu) ? (root.item(root.activeMenu).title || root.item(root.activeMenu).label) : "Go") + "…"))

@@ -30,10 +30,23 @@ capture() {
 }
 
 output="$screenshot_dir/$(date +%Y%m%d%H%M%S).png"
-satty_args=(--filename -)
+# Capture to a file first: piping into satty's stdin makes an aborted slurp
+# look like a decode failure ("couldn't load image from stdin") instead of a
+# cancel, and some satty builds refuse to read an image from a pipe at all.
+shot=$(mktemp --suffix=.png)
+trap 'rm -f "$shot"' EXIT
+
+if ! capture >"$shot"; then
+  exit 1
+fi
+if [[ ! -s $shot ]]; then
+  exit 1
+fi
+
+satty_args=(--filename "$shot")
 case "$action" in
   copy) satty_args+=(--copy-command wl-copy) ;;
   save | *) satty_args+=(--output-filename "$output") ;;
 esac
 
-capture | satty "${satty_args[@]}"
+satty "${satty_args[@]}"
