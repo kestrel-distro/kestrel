@@ -55,4 +55,32 @@ int kestrel_hint_set(pid_t pid, uint32_t hint);
 /* Read the hint of pid into *hint. Returns 0, or -1 with errno set. */
 int kestrel_hint_get(pid_t pid, uint32_t *hint);
 
+
+/* --- Memory side of the bridge ---------------------------------------------
+ *
+ * The scheduling hint tells the scheduler what a task is doing. These tell the
+ * kernel that a task's heap is cold, so an idle compositor or shell stops
+ * occupying RAM without giving up a single feature: the pages go to zram and
+ * come back on the next touch.
+ *
+ * All three act on the calling process only. Crossing process boundaries needs
+ * ptrace access, which yama's default scope forbids, so reclaim is the app's
+ * own call - the app is the only party that knows it is idle.
+ */
+
+/* Page out the caller's cold private anonymous mappings. Returns bytes paged
+ * out, or -1 with errno set. */
+long kestrel_reclaim_self(void);
+
+/* Return free arena pages to the kernel (malloc_trim). Returns 1 when the heap
+ * shrank, 0 otherwise. */
+int kestrel_trim(void);
+
+/* Mark the caller's anonymous mappings as cheap to evict. */
+int kestrel_cold_self(void);
+
+/* Opt the caller into ptrace access from the Kestrel reclaim service, so a
+ * daemon may reclaim it even with yama scope 1. Returns 0 or -1. */
+int kestrel_allow_reclaim(void);
+
 #endif /* KESTREL_HINT_H */

@@ -1,0 +1,133 @@
+#!/bin/bash
+
+# kestrel:summary=Show resident footprint per process and how much is reclaimable
+# kestrel:group=diagnostics
+# kestrel:args=[--json] [--idle=<seconds>] [process ...]
+# kestrel:examples=kestrel mem report | kestrel mem report --idle=60 | kestrel mem report Hyprland quickshell
+
+# Reports, per process: RSS, PSS, private anonymous bytes (the part the kernel
+# can page out to zram without touching a single feature), and swap. The
+# reclaimable column is the upper bound for `kestrel-reclaim`: page-out only
+# ever touches private anonymous mappings, never file-backed or shared ones.
+
+set -uo pipefail
+
+targets=()
+json=0
+idle=0
+
+for arg in "$@"; do
+  case "$arg" in
+  --json) json=1 ;;
+  --idle=*) idle="${arg#*=}" ;;
+  -h | --help)
+    sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  --*)
+    echo "unknown option: $arg" >&2
+    exit 2
+    ;;
+  *) targets+=("$arg") ;;
+  esac
+done
+
+# The desktop's own processes, in the order they matter.
+if ((${#targets[@]} == 0)); then
+  targets=(Hyprland quickshell Xwayland)
+fi
+
+mib() { awk -v k="$1" 'BEGIN { printf "%.1f", k / 1024 }'; }
+
+# smaps_rollup is the whole process in one read on any kernel since 4.14, and
+# unlike summing smaps it already accounts shared pages once.
+read_proc() {
+  local pid=$1 rollup="/proc/$1/smaps_rollup"
+  [[ -r $rollup ]] || return 1
+
+  local rss pss swap
+  rss=$(awk '/^Rss:/{print $2}' "$rollup")
+  pss=$(awk '/^Pss:/{print $2}' "$rollup")
+  swap=$(awk '/^Swap:/{print $2}' "$rollup")
+
+  # Anonymous bytes are the reclaim set: they have no file behind them, so
+  # paging them out costs a fault and nothing else. smaps_rollup totals them.
+  local anon
+  anon=$(awk '/^Anonymous:/{print $2}' "$rollup")
+
+  # Locked pages are never reclaimable, and neither is the stack guard.
+  local locked
+  locked=$(awk '/^Locked:/{s += $2} END{print s + 0}' "$rollup")
+
+  local reclaim=$((anon - locked))
+  ((reclaim < 0)) && reclaim=0
+
+  printf '%s %s %s %s %s\n' "${rss:-0}" "${pss:-0}" "${anon:-0}" "${swap:-0}" "$reclaim"
+}
+
+# Process names can repeat (one compositor per session, several Xwaylands).
+pids_of() { pgrep -x "$1" 2>/dev/null || pgrep -f "$1" 2>/dev/null; }
+
+declare -a rows=()
+total_rss=0 total_pss=0 total_anon=0 total_reclaim=0
+
+while IFS= read -r name; do
+  mapfile -t pids < <(pids_of "$name")
+  ((${#pids[@]})) || continue
+  for pid in "${pids[@]}"; do
+    line=$(read_proc "$pid") || continue
+    read -r rss pss anon swap reclaim <<<"$line"
+    rows+=("$name|$pid|$rss|$pss|$anon|$swap|$reclaim")
+    total_rss=$((total_rss + rss))
+    total_pss=$((total_pss + pss))
+    total_anon=$((total_anon + anon))
+    total_reclaim=$((total_reclaim + reclaim))
+  done
+done < <(printf '%s\n' "${targets[@]}")
+
+if ((json)); then
+  printf '{"processes":['
+  first=1
+  for row in "${rows[@]}"; do
+    IFS='|' read -r name pid rss pss anon swap reclaim <<<"$row"
+    ((first)) || printf ','
+    first=0
+    printf '{"name":"%s","pid":%s,"rss_kb":%s,"pss_kb":%s,"anon_kb":%s,"swap_kb":%s,"reclaimable_kb":%s}' \
+      "$name" "$pid" "$rss" "$pss" "$anon" "$swap" "$reclaim"
+  done
+  printf '],"total":{"rss_kb":%s,"pss_kb":%s,"anon_kb":%s,"reclaimable_kb":%s}}\n' \
+    "$total_rss" "$total_pss" "$total_anon" "$total_reclaim"
+  exit 0
+fi
+
+printf '%-14s %6s %8s %8s %8s %8s %10s\n' PROCESS PID RSS PSS ANON SWAP RECLAIMABLE
+for row in "${rows[@]}"; do
+  IFS='|' read -r name pid rss pss anon swap reclaim <<<"$row"
+  printf '%-14s %6s %7sM %7sM %7sM %7sM %9sM\n' \
+    "$name" "$pid" "$(mib "$rss")" "$(mib "$pss")" "$(mib "$anon")" "$(mib "$swap")" "$(mib "$reclaim")"
+done
+
+printf '%-14s %6s %7sM %7sM %7sM %7sM %9sM\n' TOTAL '' \
+  "$(mib "$total_rss")" "$(mib "$total_pss")" "$(mib "$total_anon")" '' "$(mib "$total_reclaim")"
+
+# The headroom line is what the reclaim work is judged against.
+if ((total_reclaim > 0)); then
+  printf '\nidle target 200M: %sM resident today, %sM after paging the reclaimable set out to zram\n' \
+    "$(mib "$total_pss")" "$(mib $((total_pss - total_reclaim)))"
+fi
+
+if [[ -r /sys/block/zram0/mm_stat ]]; then
+  read -r orig comp _rest <"${ZRAM_STAT:-/sys/block/zram0/mm_stat}" 2>/dev/null || true
+  [[ -n ${orig:-} ]] && printf 'zram0: %sM stored as %sM\n' "$(mib "$((orig / 1024))")" "$(mib "$((comp / 1024))")"
+fi
+
+# --idle=<s> samples the same set again and prints the drift, which is how a
+# leak shows up without a heap profiler.
+if ((idle > 0)); then
+  before=$total_pss
+  sleep "$idle"
+  after_line=$(kestrel-mem-report --json "${targets[@]}" | sed -n 's/.*"pss_kb":\([0-9]*\)}}/\1/p')
+  after=${after_line:-0}
+  printf '\nover %ss: PSS %sM -> %sM (%+sM)\n' "$idle" \
+    "$(mib "$before")" "$(mib "$after")" "$(mib $((after - before)))"
+fi
