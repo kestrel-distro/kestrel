@@ -138,11 +138,29 @@ Item {
     resultProc.running = true
   }
 
+  // A row that opens a picker asks the same surface to reopen (the theme
+  // switcher runs the select menu). Close first and let the close land, or the
+  // reopen races the close and the picker never appears.
+  property string pendingAction: ""
+
   function runAction(action) {
     var command = String(action || "")
     if (!command) return
 
-    Util.execDetached(command)
+    root.close()
+    root.pendingAction = command
+    actionTimer.restart()
+  }
+
+  Timer {
+    id: actionTimer
+    interval: 180
+    onTriggered: {
+      const command = root.pendingAction;
+      root.pendingAction = "";
+      if (command.length > 0)
+        Util.execDetached(command);
+    }
   }
 
   // Menu rows only surface their detail while a search is narrowing them;
@@ -274,6 +292,14 @@ Item {
       icon: "",
       volatile: true,
       actionFor: function(value) { return "kestrel-font-set " + Util.shellQuote(value) }
+    },
+    // The theme list is a provider so the row opens a submenu in this same
+    // card: re-entering this surface from a CLI loses the picker.
+    "themes": {
+      script: "current=$(kestrel-theme-current 2>/dev/null); { find -L \"${KESTREL_PATH:-/usr/share/kestrel}/themes\" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' 2>/dev/null; find -L \"$HOME/.config/kestrel/themes\" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' 2>/dev/null; } | sort -u | while read -r t; do [[ -z $t ]] && continue; printf '%s\\t%s\\t%s\\n' \"$t\" \"$t\" \"$current\"; done",
+      icon: "",
+      volatile: true,
+      actionFor: function(value) { return "kestrel-theme-set " + Util.shellQuote(value) }
     },
     "power-profiles": {
       script: "current=$(powerprofilesctl get 2>/dev/null); kestrel-powerprofiles-list 2>/dev/null | while read -r p; do [[ -z $p ]] && continue; printf '%s\\t%s\\t%s\\n' \"$p\" \"$p\" \"$current\"; done",

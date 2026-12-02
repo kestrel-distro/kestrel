@@ -96,7 +96,7 @@
   "trigger.tests.disk-speedtest": {"icon":"󰋊","label":"Disk Speed Test","action":"kestrel-shell shell summon kestrel.disk-speedtest"},
 
   // Style
-  "style.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"action":"theme=$(kestrel-theme-switcher); [[ -n $theme ]] && kestrel-theme-set \"$theme\""},
+  "style.theme": {"icon":"󰸌","label":"Theme","aliases":["theme","themes"],"provider":"themes"},
   "style.background": {"icon":"","label":"Background","aliases":["background","wallpaper"],"action":"background=$(kestrel-theme-bg-switcher); [[ -n $background ]] && kestrel-theme-bg-set \"$background\""},
   "style.unlock": {"icon":"󰟵","label":"Unlock","aliases":["unlock"],"action":"unlock=$(kestrel-plymouth-switcher); if [[ $unlock == default ]]; then kestrel-launch-floating-terminal-with-presentation kestrel-plymouth-reset; elif [[ -n $unlock ]]; then kestrel-launch-floating-terminal-with-presentation \"kestrel-plymouth-set-by-theme $(printf %q \"$unlock\")\"; fi"},
   "style.font": {"icon":"","label":"Font","provider":"fonts"},
