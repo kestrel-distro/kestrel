@@ -29,7 +29,7 @@ done < <(kestrel-theme-color --file "$colors_toml" --all 2>/dev/null)
   echo "cursor=${C[cursor]:-${C[foreground]}}"
   echo "selection-background=${C[selection]:-${C[color8]}}"
   echo "selection-foreground=${C[foreground]:-${C[color7]}}"
-  local i
+  i=
   for i in 0 1 2 3 4 5 6 7; do
     [[ -n ${C[color$i]:-} ]] && echo "regular$i=${C[color$i]}"
   done
