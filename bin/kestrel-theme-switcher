@@ -127,4 +127,23 @@ if [[ $print_rows == true ]]; then
   menu_args+=(--print-rows)
 fi
 
-exec kestrel-menu-images "${menu_args[@]}" "$preview_dir"
+# The picker is the image selector when the session shell provides one. Kestrel
+# has no image-selector IPC target yet, so the same list is offered through the
+# text menu instead of failing silently.
+term_menu() {
+  local names=()
+  mapfile -t names < <(
+    {
+      find -L "$KESTREL_THEMES_PATH" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null
+      find -L "$USER_THEMES_PATH" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null
+    } | sort -u
+  )
+  ((${#names[@]} > 0)) || return 1
+  kestrel-menu-select "Theme" "${names[@]}"
+}
+
+if ! selected=$(kestrel-menu-images "${menu_args[@]}" "$preview_dir"); then
+  selected=$(term_menu) || exit 1
+fi
+
+[[ -n $selected ]] && printf '%s\n' "$selected"
