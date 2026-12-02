@@ -2,9 +2,9 @@ pragma Singleton
 
 import QtQuick
 
-// Uniform hairline description for the menu card. The Kestrel menu draws one
-// width on every side, so the richer gradient support the reference carried is
-// not needed here.
+// Flat hairline descriptions for the menu card. The reference carried gradient
+// and per-side specs; the Kestrel menu draws one uniform stroke, so these
+// helpers answer the same questions with a single width and colour.
 QtObject {
     function none() {
         return { color: "transparent", gradient: null,
@@ -16,4 +16,13 @@ QtObject {
         return { color: color, gradient: null,
                  widths: { top: w, right: w, bottom: w, left: w } };
     }
+
+    function top(spec) { return spec && spec.widths ? Number(spec.widths.top || 0) : 0; }
+    function right(spec) { return spec && spec.widths ? Number(spec.widths.right || 0) : 0; }
+    function bottom(spec) { return spec && spec.widths ? Number(spec.widths.bottom || 0) : 0; }
+    function left(spec) { return spec && spec.widths ? Number(spec.widths.left || 0) : 0; }
+    function color(spec) { return spec && spec.color ? spec.color : "transparent"; }
+    function uniformWidth(spec) { return Math.max(top(spec), right(spec), bottom(spec), left(spec)); }
+    function canUseNative(spec) { return true; }
+    function needsOverlay(spec) { return false; }
 }

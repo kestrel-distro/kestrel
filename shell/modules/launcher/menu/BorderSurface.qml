@@ -1,8 +1,6 @@
 import QtQuick
 
-// Rectangle-compatible surface with Quickshell border specs. Uses native
-// Rectangle.border for cheap flat/uniform borders and BorderOverlay for
-// gradients or per-side widths.
+// Rectangle with a border description: one uniform hairline, drawn natively.
 Rectangle {
   id: root
 
@@ -21,19 +19,7 @@ Rectangle {
   readonly property real contentRightInset: borderRight + rightPadding
   readonly property real contentBottomInset: borderBottom + bottomPadding
   readonly property real contentLeftInset: borderLeft + leftPadding
-  readonly property bool usesOverlayBorder: Border.needsOverlay(borderSpec)
 
-  border.color: Border.canUseNative(borderSpec) ? Border.color(borderSpec) : "transparent"
-  border.width: Border.canUseNative(borderSpec) ? Border.uniformWidth(borderSpec) : 0
-
-  Loader {
-    anchors.fill: parent
-    active: root.usesOverlayBorder
-
-    sourceComponent: BorderOverlay {
-      anchors.fill: parent
-      radius: root.radius
-      borderSpec: root.borderSpec
-    }
-  }
+  border.color: Border.color(borderSpec)
+  border.width: Border.uniformWidth(borderSpec)
 }
