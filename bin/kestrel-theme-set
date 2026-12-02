@@ -470,6 +470,7 @@ post_theme_commands=(
   kestrel-restart-helix
   kestrel-theme-set-foot
   kestrel-theme-set-fish
+  kestrel-theme-set-starship
   kestrel-theme-set-tmux
   kestrel-theme-set-hunk
   kestrel-theme-set-gnome
