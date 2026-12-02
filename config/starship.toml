@@ -7,6 +7,10 @@ error_symbol = "[✗](bold cyan)"
 success_symbol = "[❯](bold cyan)"
 
 [directory]
+# Written explicitly: starship's built-in default for this module is a fixed
+# colour that a theme substitution cannot reach, and that is what left the ~
+# blue while the character already followed the accent.
+style = "bold cyan"
 truncation_length = 2
 truncation_symbol = "…/"
 repo_root_style = "bold cyan"
