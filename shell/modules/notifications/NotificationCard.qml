@@ -159,72 +159,22 @@ Rectangle {
     border.width: 0
     // Translucent paper over the popup's blurred backdrop.
     color: card.unifiedFrame ? "transparent"
-        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
+        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.72)
     implicitHeight: card.animatedImplicitHeight
 
-    // The shadow lives outside the card's silhouette, not behind it: a drop
-    // drawn under a translucent sheet reads as a stain through the sheet. This
-    // is a frame shape with the card punched out (odd-even fill), blurred - so
-    // the paper stays 0.46 and the drop still lands on its edges.
-    Item {
-        id: shadowRing
+    // A plain drop behind the card. The punched-out ring tried to keep the
+    // paper fully see-through, but a Shape plus a sampled texture painted a
+    // band in the gap between stacked cards that survived every blur setting.
+    // A rectangular drop is one primitive, and the paper carries enough alpha
+    // (0.72) that it does not read as a stain through the sheet.
+    RectangularShadow {
         anchors.fill: parent
-        anchors.margins: -26 * card.us
         z: -1
+        radius: card.radius
+        blur: 22 * card.us
+        offset: Qt.point(0, 5 * card.us)
+        color: Qt.rgba(0, 0, 0, 0.22)
         visible: !card.unifiedFrame
-
-        Shape {
-            id: ringShape
-            anchors.fill: parent
-
-            readonly property real hole: 26 * card.us
-
-            ShapePath {
-                fillColor: "black"
-                strokeColor: "transparent"
-                strokeWidth: 0
-                fillRule: ShapePath.OddEvenFill
-                startX: 0
-                startY: 0
-                PathLine { x: ringShape.width; y: 0 }
-                PathLine { x: ringShape.width; y: ringShape.height }
-                PathLine { x: 0; y: ringShape.height }
-                PathLine { x: 0; y: 0 }
-                // The hole runs above the layer on purpose: cards stack
-                // vertically, so a shadow cast off the top edge lands on the
-                // card above and reads as a dark band in the gap. Left, right
-                // and bottom only.
-                PathLine { x: ringShape.hole; y: -ringShape.hole }
-                PathLine { x: ringShape.hole; y: ringShape.height - ringShape.hole }
-                PathLine { x: ringShape.width - ringShape.hole; y: ringShape.height - ringShape.hole }
-                PathLine { x: ringShape.width - ringShape.hole; y: -ringShape.hole }
-                PathLine { x: ringShape.hole; y: -ringShape.hole }
-            }
-        }
-
-        // hideSource: the effect must show only the blurred ring. Letting the
-        // Shape stay visible paints the solid band first and the blur on top,
-        // which read as a hard grey stripe between stacked cards.
-        ShaderEffectSource {
-            id: ringTex
-            anchors.fill: ringShape
-            sourceItem: ringShape
-            hideSource: true
-            live: true
-            // The effect samples this texture; the texture item itself must
-            // not paint, or the raw black ring shows through the blur.
-            visible: false
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            anchors.topMargin: 6 * card.us
-            source: ringTex
-            blurEnabled: true
-            blur: 1.0
-            blurMax: 64
-            opacity: 0.30
-        }
     }
 
     // A hidden, unclamped copy of the body, used only to learn whether the real
