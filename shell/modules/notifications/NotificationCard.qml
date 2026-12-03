@@ -192,11 +192,15 @@ Rectangle {
                 PathLine { x: ringShape.width; y: ringShape.height }
                 PathLine { x: 0; y: ringShape.height }
                 PathLine { x: 0; y: 0 }
-                PathLine { x: ringShape.hole; y: ringShape.hole }
+                // The hole runs above the layer on purpose: cards stack
+                // vertically, so a shadow cast off the top edge lands on the
+                // card above and reads as a dark band in the gap. Left, right
+                // and bottom only.
+                PathLine { x: ringShape.hole; y: -ringShape.hole }
                 PathLine { x: ringShape.hole; y: ringShape.height - ringShape.hole }
                 PathLine { x: ringShape.width - ringShape.hole; y: ringShape.height - ringShape.hole }
-                PathLine { x: ringShape.width - ringShape.hole; y: ringShape.hole }
-                PathLine { x: ringShape.hole; y: ringShape.hole }
+                PathLine { x: ringShape.width - ringShape.hole; y: -ringShape.hole }
+                PathLine { x: ringShape.hole; y: -ringShape.hole }
             }
         }
 
