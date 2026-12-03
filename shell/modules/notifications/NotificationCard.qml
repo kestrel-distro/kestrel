@@ -1,13 +1,14 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell
 import "../../services"
 import "../../components"
 
 // One notification card, shared by the history panel and the popup surface
-// (contract 07 sec 2.3). A bordered surface tile with a header (app name, time,
+// (contract 07 sec 2.3). A shadowed surface tile with a header (app name, time,
 // and an open/expand/close cluster), a bold summary, an optional body, and one
 // primary button per action. The reference text-only look remains the default;
 // the opt-in image setting adds a token-sized thumbnail row when an image,
@@ -151,14 +152,28 @@ Rectangle {
     }
 
     radius: card.unifiedFrame ? 0 : Theme.radiusWidget * card.us
-    border.width: card.unifiedFrame ? 0 : Theme.borderWidth * card.us
-    // The theme's popup hairline is its accent at 45%, not the neutral outline:
-    // a card that matched the bar's paper but not its accent read as foreign.
-    border.color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
+    // No hairline: a card is separated from the desktop by its shadow, exactly
+    // like the calendar, not by a drawn border.
+    border.width: 0
     // Translucent paper over the popup's blurred backdrop.
     color: card.unifiedFrame ? "transparent"
         : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
     implicitHeight: card.animatedImplicitHeight
+
+    // The calendar's shadow: a soft, straight drop with no sideways offset and
+    // a tight blur (WidgetSlot's MultiEffect). Layer effect rather than a second
+    // rectangle, so the card is never drawn twice.
+    layer.enabled: !card.unifiedFrame
+    layer.effect: MultiEffect {
+        shadowEnabled: true
+        shadowColor: Theme.shadow
+        shadowBlur: 1.0
+        shadowScale: 1.0
+        shadowHorizontalOffset: 0
+        shadowVerticalOffset: 6
+        blurMax: 32
+        autoPaddingEnabled: true
+    }
 
     // A hidden, unclamped copy of the body, used only to learn whether the real
     // body would overflow the compact clamp (so the chevron appears only when it
