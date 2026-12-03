@@ -169,7 +169,7 @@ Rectangle {
     Item {
         id: shadowRing
         anchors.fill: parent
-        anchors.margins: -22 * card.us
+        anchors.margins: -14 * card.us
         z: -1
         visible: !card.unifiedFrame
 
@@ -179,7 +179,7 @@ Rectangle {
             visible: false
             layer.enabled: true
 
-            readonly property real hole: 22 * card.us
+            readonly property real hole: 14 * card.us
 
             ShapePath {
                 fillColor: "black"
@@ -205,9 +205,9 @@ Rectangle {
             anchors.topMargin: 6 * card.us
             source: ringShape
             blurEnabled: true
-            blur: 0.55
-            blurMax: 24
-            opacity: 0.5
+            blur: 0.38
+            blurMax: 18
+            opacity: 0.40
         }
     }
 
