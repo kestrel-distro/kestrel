@@ -50,10 +50,10 @@ hl.config({
       enabled = true,
       size = 8,
       passes = 2,
-      -- Blur the desktop even when a window covers it: without xray the
-      -- optimiser drops the frost once a translucent window spans the screen,
-      -- which is exactly when it is most visible.
-      xray = true,
+      -- xray stays off: it blurs only the wallpaper behind a window, so a
+      -- terminal over a flat patch of desktop looked plain white. With it off
+      -- the frost samples whatever is actually behind the window.
+      xray = false,
       vibrancy = 0.17,
       noise = 0.01,
       new_optimizations = true,
