@@ -56,7 +56,11 @@ hl.config({
       xray = false,
       vibrancy = 0.17,
       noise = 0.01,
-      new_optimizations = true,
+      -- false: with the cache on, a tiled window samples a stale blur texture,
+      -- so a translucent terminal that is neither floating nor fullscreen shows
+      -- no frost until something else damages the scene (a notification
+      -- appearing is what used to "restore" it). Live blur is one pass.
+      new_optimizations = false,
     },
   },
 
