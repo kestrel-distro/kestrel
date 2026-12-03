@@ -21,6 +21,14 @@ Item {
     required property real s
     required property bool open
 
+    // The three states are siblings gated by opacity, so nothing derives a size
+    // from them: without this the menu host measures zero and the panel opens as
+    // an empty card. Height follows whichever state is showing.
+    implicitWidth: root.width
+    implicitHeight: root.loaded ? loadedBox.height
+        : root.status === "error" ? errorBox.height
+        : loadingBox.height
+
     readonly property string status: Weather.status
     readonly property bool loaded: root.status === "loaded" && Weather.current !== null
 
