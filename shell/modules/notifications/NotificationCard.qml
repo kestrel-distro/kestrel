@@ -159,24 +159,13 @@ Rectangle {
     border.width: 0
     // Translucent paper over the popup's blurred backdrop.
     color: card.unifiedFrame ? "transparent"
-        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.72)
+        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
     implicitHeight: card.animatedImplicitHeight
 
-    // A plain drop behind the card. The punched-out ring tried to keep the
-    // paper fully see-through, but a Shape plus a sampled texture painted a
-    // band in the gap between stacked cards that survived every blur setting.
-    // A rectangular drop is one primitive, and the paper carries enough alpha
-    // (0.72) that it does not read as a stain through the sheet.
-    RectangularShadow {
-        anchors.fill: parent
-        z: -1
-        radius: card.radius
-        blur: 22 * card.us
-        offset: Qt.point(0, 5 * card.us)
-        color: Qt.rgba(0, 0, 0, 0.22)
-        visible: !card.unifiedFrame
-    }
-
+    // No drop. Cards stack 14 px apart, so any per-card shadow fills that gap
+    // and reads as a band between them, and a shadow drawn under translucent
+    // paper shows through it. The card is separated by its paper and its frost
+    // instead - the same way the bar's own plates sit on the frame.
     // A hidden, unclamped copy of the body, used only to learn whether the real
     // body would overflow the compact clamp (so the chevron appears only when it
     // has something to show). Never painted.
