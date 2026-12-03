@@ -211,6 +211,9 @@ Rectangle {
             sourceItem: ringShape
             hideSource: true
             live: true
+            // The effect samples this texture; the texture item itself must
+            // not paint, or the raw black ring shows through the blur.
+            visible: false
         }
 
         MultiEffect {
