@@ -42,12 +42,14 @@ hl.config({
       color = 0xd10a0807,
     },
 
-    -- A soft frost behind popouts and layer cards. Tiled windows opt out
-    -- below, so the desktop under a moving window never pays for it.
+    -- A soft frost behind popouts and layer cards, matched to the desktop's
+    -- glass: the calendar blurs its wallpaper crop hard (MultiEffect, blurMax
+    -- 64), so a 4 px single-pass frost under the terminal read as barely blurred
+    -- next to it. Two passes widen the kernel without the cost of a huge size.
     blur = {
       enabled = true,
-      size = 4,
-      passes = 1,
+      size = 8,
+      passes = 2,
       vibrancy = 0.17,
       noise = 0.01,
       new_optimizations = true,
