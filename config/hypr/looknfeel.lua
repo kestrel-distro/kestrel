@@ -22,8 +22,11 @@ hl.config({
     rounding = 0,
   },
 
+  -- Kestrel's default Hyprland config carries the animation set; this file
+  -- only narrows the frame. Turning animations off here is what kept every
+  -- session static even after the VM auto-off was removed.
   animations = {
-    enabled = false,
+    enabled = true,
   },
 })
 
