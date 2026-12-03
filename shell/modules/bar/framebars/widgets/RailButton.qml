@@ -63,14 +63,14 @@ Item {
                 : "transparent")
     }
 
-    // Centred wrapper: children sit at their natural origin so childrenRect
-    // measures them, and the wrapper is centred in the button.
-    Item {
+    // Centred wrapper: a Row, because the icon and the label are two items and
+    // an Item placed them both at 0,0 - which is what made a chip with both set
+    // (the climate temperature) draw its text on top of its glyph.
+    Row {
         id: body
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
-        width: childrenRect.width
-        height: childrenRect.height
+        spacing: (root.icon.length > 0 && root.label.length > 0) ? 5 * root.glyphScale : 0
 
         SymbolIcon {
             // The exact glyph set: freedesktop-named symbolic SVGs, sized to

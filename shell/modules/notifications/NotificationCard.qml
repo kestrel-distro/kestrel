@@ -151,7 +151,9 @@ Rectangle {
         easing.type: Easing.Linear
     }
 
-    radius: card.unifiedFrame ? 0 : Theme.radiusWidget * card.us
+    // Sharp corners: the frame has no rounded plates, and a notification
+    // card is a frame element, not a floating pip.
+    radius: 0
     // No hairline: a card is separated from the desktop by its shadow, exactly
     // like the calendar, not by a drawn border.
     border.width: 0
@@ -160,19 +162,17 @@ Rectangle {
         : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
     implicitHeight: card.animatedImplicitHeight
 
-    // The calendar's shadow: a soft, straight drop with no sideways offset and
-    // a tight blur (WidgetSlot's MultiEffect). Layer effect rather than a second
-    // rectangle, so the card is never drawn twice.
-    layer.enabled: !card.unifiedFrame
-    layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowColor: Theme.shadow
-        shadowBlur: 1.0
-        shadowScale: 1.0
-        shadowHorizontalOffset: 0
-        shadowVerticalOffset: 6
-        blurMax: 32
-        autoPaddingEnabled: true
+    // The calendar's shadow, drawn by the same primitive the rest of Kestrel
+    // uses: a rectangular shadow follows the card's own silhouette, so it is
+    // neither boxy nor clipped at the item bounds the way a layer effect is.
+    RectangularShadow {
+        anchors.fill: parent
+        z: -1
+        radius: card.radius
+        blur: 16 * card.us
+        offset: Qt.point(0, 6 * card.us)
+        color: Theme.shadow
+        visible: !card.unifiedFrame
     }
 
     // A hidden, unclamped copy of the body, used only to learn whether the real

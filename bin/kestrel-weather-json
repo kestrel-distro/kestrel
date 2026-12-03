@@ -67,5 +67,12 @@ printf '%s' "$raw" | jq -c --arg place "$place" '
         min: (.mintempC | n),
         max: (.maxtempC | n),
         code: (.hourly[4].weatherCode | n)
-      } ]
+      } ],
+      moon: (($astro.moon_phase // "Waxing Crescent") as $phase
+        | (($astro.moon_illumination // "0") | tonumber? // 0) as $illum
+        | { name: $phase,
+            phase: $phase,
+            illumination: $illum,
+            fraction: ($illum / 100),
+            waxing: ($phase | ascii_downcase | test("wax|first quarter")) })
     }'

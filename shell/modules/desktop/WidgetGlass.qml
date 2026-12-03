@@ -24,7 +24,8 @@ ClippingRectangle {
     readonly property real cropBottom: root.sourceItem
         ? Math.min(root.sourceItem.height, root.sourceRect.y + root.height + root.bleed) : 0
 
-    radius: Theme.radiusWidget * root.s
+    // Sharp, like the bar and the notifications.
+    radius: 0
     color: "transparent"
     contentUnderBorder: true
     border.width: 1
