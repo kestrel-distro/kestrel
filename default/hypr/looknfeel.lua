@@ -36,10 +36,10 @@ hl.config({
     -- different materials.
     shadow = {
       enabled = true,
-      range = 22,
+      range = 14,
       render_power = 2,
       offset = "0 6",
-      color = 0xd10a0807,
+      color = 0xa60a0807,
     },
 
     -- A soft frost behind popouts and layer cards, matched to the desktop's
