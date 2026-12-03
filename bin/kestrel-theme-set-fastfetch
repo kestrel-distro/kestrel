@@ -28,8 +28,29 @@ mkdir -p "$(dirname "$target")"
 base=$target
 [[ -f $base ]] || base=$template
 
-sed -E "s/\"color\": *\{ *\"1\": *\"[^\"]*\" *\}/\"color\": { \"1\": \"$accent\" }/" \
+# The small mark is the default look, but only when the artwork is actually
+# there: pointing the logo at a file that does not exist is what turned the
+# sheet into a red block. If it cannot be installed, the path stays untouched.
+branding="${XDG_CONFIG_HOME:-$HOME/.config}/kestrel/branding"
+half="$branding/about-half.txt"
+want_half=0
+if [[ -s $kpath/icon-half.txt ]]; then
+  mkdir -p "$branding"
+  if cp "$kpath/icon-half.txt" "$half" 2>/dev/null && [[ -s $half ]]; then
+    want_half=1
+  fi
+fi
+
+sed -E -e "s/\"color\": *\{ *\"1\": *\"[^\"]*\" *\}/\"color\": { \"1\": \"$accent\" }/" \
   "$base" >"$target.tmp" 2>/dev/null || { rm -f "$target.tmp"; exit 0; }
+
+if ((want_half)); then
+  sed -i -E "s#branding/about\.txt#branding/about-half.txt#" "$target.tmp"
+elif grep -q "branding/about-half\.txt" "$target.tmp" 2>/dev/null && [[ ! -s $branding/about-half.txt ]]; then
+  # The config pointed at artwork that is not on disk: fall back to the full
+  # mark rather than leaving fastfetch with nothing to draw.
+  sed -i -E "s#branding/about-half\.txt#branding/about.txt#" "$target.tmp"
+fi
 
 # Never install a config fastfetch cannot parse: a broken sheet is worse than a
 # logo in the previous theme's colour.
