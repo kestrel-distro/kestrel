@@ -36,8 +36,8 @@ hl.config({
     -- different materials.
     shadow = {
       enabled = true,
-      range = 32,
-      render_power = 3,
+      range = 22,
+      render_power = 2,
       offset = "0 6",
       color = 0xd10a0807,
     },
