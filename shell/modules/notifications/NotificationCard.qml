@@ -176,8 +176,6 @@ Rectangle {
         Shape {
             id: ringShape
             anchors.fill: parent
-            visible: false
-            layer.enabled: true
 
             readonly property real hole: 14 * card.us
 
@@ -204,10 +202,21 @@ Rectangle {
             }
         }
 
+        // hideSource: the effect must show only the blurred ring. Letting the
+        // Shape stay visible paints the solid band first and the blur on top,
+        // which read as a hard grey stripe between stacked cards.
+        ShaderEffectSource {
+            id: ringTex
+            anchors.fill: ringShape
+            sourceItem: ringShape
+            hideSource: true
+            live: true
+        }
+
         MultiEffect {
             anchors.fill: parent
             anchors.topMargin: 6 * card.us
-            source: ringShape
+            source: ringTex
             blurEnabled: true
             blur: 0.38
             blurMax: 18
