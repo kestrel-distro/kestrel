@@ -43,7 +43,7 @@ term_cursor="${C[cursor]:-${C[foreground]}}"
   # Matched to the calendar glass: WidgetGlass lays a 0.38 surface wash over a
   # blurred wallpaper crop, so the terminal needs to be far more see-through
   # than an 0.88 paper sheet to read as the same material.
-  echo "alpha=0.40"
+  echo "alpha=0.45"
   echo "blur=yes"
   # One step off the pure surface, the way the calendar card sits above the
   # wallpaper instead of being white paper on it.

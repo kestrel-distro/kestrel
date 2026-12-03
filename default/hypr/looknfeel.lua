@@ -48,7 +48,7 @@ hl.config({
     -- next to it. Two passes widen the kernel without the cost of a huge size.
     blur = {
       enabled = true,
-      size = 8,
+      size = 6,
       passes = 2,
       -- xray stays off: it blurs only the wallpaper behind a window, so a
       -- terminal over a flat patch of desktop looked plain white. With it off
