@@ -157,9 +157,12 @@ Rectangle {
     // No hairline: a card is separated from the desktop by its shadow, exactly
     // like the calendar, not by a drawn border.
     border.width: 0
-    // Translucent paper over the popup's blurred backdrop.
+    // Mostly opaque paper. A shadow sits directly behind this rectangle and a
+    // 0.46 wash let it read straight through the card as an inner stain; the
+    // frost still comes from the compositor behind, so the paper keeps its
+    // material without the shadow bleeding inward.
     color: card.unifiedFrame ? "transparent"
-        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
+        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.88)
     implicitHeight: card.animatedImplicitHeight
 
     // The calendar's shadow, drawn by the same primitive the rest of Kestrel
@@ -173,7 +176,7 @@ Rectangle {
         // normalised strength: 16 read as a hard grey slab behind the card.
         blur: 30 * card.us
         offset: Qt.point(0, 6 * card.us)
-        color: Qt.rgba(0, 0, 0, 0.28)
+        color: Qt.rgba(0, 0, 0, 0.22)
         visible: !card.unifiedFrame
     }
 
