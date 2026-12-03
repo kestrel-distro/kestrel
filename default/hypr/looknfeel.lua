@@ -29,10 +29,16 @@ hl.config({
 
     -- Hairline depth: a shadow appears only where something floats over
     -- something else, never behind a tiled window.
+    -- Matched to the desktop cards: the calendar's glass draws its shadow with
+    -- a soft blur, a 6 px drop and no horizontal offset (WidgetSlot's
+    -- MultiEffect). A floating terminal sits on the same plane, so the
+    -- compositor shadow has to use the same geometry or the two read as
+    -- different materials.
     shadow = {
       enabled = true,
-      range = 45,
-      render_power = 4,
+      range = 32,
+      render_power = 3,
+      offset = "0 6",
       color = 0xd10a0807,
     },
 
