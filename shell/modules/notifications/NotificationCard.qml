@@ -157,27 +157,58 @@ Rectangle {
     // No hairline: a card is separated from the desktop by its shadow, exactly
     // like the calendar, not by a drawn border.
     border.width: 0
-    // Mostly opaque paper. A shadow sits directly behind this rectangle and a
-    // 0.46 wash let it read straight through the card as an inner stain; the
-    // frost still comes from the compositor behind, so the paper keeps its
-    // material without the shadow bleeding inward.
+    // Translucent paper over the popup's blurred backdrop.
     color: card.unifiedFrame ? "transparent"
-        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.88)
+        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
     implicitHeight: card.animatedImplicitHeight
 
-    // The calendar's shadow, drawn by the same primitive the rest of Kestrel
-    // uses: a rectangular shadow follows the card's own silhouette, so it is
-    // neither boxy nor clipped at the item bounds the way a layer effect is.
-    RectangularShadow {
+    // The shadow lives outside the card's silhouette, not behind it: a drop
+    // drawn under a translucent sheet reads as a stain through the sheet. This
+    // is a frame shape with the card punched out (odd-even fill), blurred - so
+    // the paper stays 0.46 and the drop still lands on its edges.
+    Item {
+        id: shadowRing
         anchors.fill: parent
+        anchors.margins: -22 * card.us
         z: -1
-        radius: card.radius
-        // RectangularShadow's blur is a radius in pixels, not MultiEffect's
-        // normalised strength: 16 read as a hard grey slab behind the card.
-        blur: 30 * card.us
-        offset: Qt.point(0, 6 * card.us)
-        color: Qt.rgba(0, 0, 0, 0.22)
         visible: !card.unifiedFrame
+
+        Shape {
+            id: ringShape
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+
+            readonly property real hole: 22 * card.us
+
+            ShapePath {
+                fillColor: "black"
+                strokeColor: "transparent"
+                strokeWidth: 0
+                fillRule: ShapePath.OddEvenFill
+                startX: 0
+                startY: 0
+                PathLine { x: ringShape.width; y: 0 }
+                PathLine { x: ringShape.width; y: ringShape.height }
+                PathLine { x: 0; y: ringShape.height }
+                PathLine { x: 0; y: 0 }
+                PathLine { x: ringShape.hole; y: ringShape.hole }
+                PathLine { x: ringShape.hole; y: ringShape.height - ringShape.hole }
+                PathLine { x: ringShape.width - ringShape.hole; y: ringShape.height - ringShape.hole }
+                PathLine { x: ringShape.width - ringShape.hole; y: ringShape.hole }
+                PathLine { x: ringShape.hole; y: ringShape.hole }
+            }
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            anchors.topMargin: 6 * card.us
+            source: ringShape
+            blurEnabled: true
+            blur: 0.55
+            blurMax: 24
+            opacity: 0.5
+        }
     }
 
     // A hidden, unclamped copy of the body, used only to learn whether the real
