@@ -6,7 +6,11 @@ o.bind("CTRL + ALT + DELETE", "Close all windows", "kestrel-hyprland-window-clos
 
 o.bind("SUPER + J", "Toggle window split", hl.dsp.layout("togglesplit"))
 o.bind("SUPER + P", "Pseudo window", hl.dsp.window.pseudo())
-o.bind("SUPER + F", "Full screen", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+-- Maximize, not true fullscreen: a fullscreen window is drawn alone by the
+-- compositor, so it has nothing behind it to frost and every translucent app
+-- turns into a flat sheet. Maximized fills the same space and keeps the blur.
+o.bind("SUPER + F", "Fill screen", hl.dsp.window.fullscreen({ mode = "maximized" }))
+o.bind("SUPER + SHIFT + F", "True fullscreen (no blur)", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 o.bind("SUPER + CTRL + F", "Tiled full screen", "kestrel-hyprland-window-tiled-fullscreen-toggle")
 o.bind("SUPER + ALT + F", "Full width", hl.dsp.window.fullscreen({ mode = "maximized" }))
 o.bind("SUPER + O", "Pop window out (float & pin)", "kestrel-hyprland-window-pop")
