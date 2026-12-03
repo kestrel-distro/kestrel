@@ -169,9 +169,11 @@ Rectangle {
         anchors.fill: parent
         z: -1
         radius: card.radius
-        blur: 16 * card.us
+        // RectangularShadow's blur is a radius in pixels, not MultiEffect's
+        // normalised strength: 16 read as a hard grey slab behind the card.
+        blur: 30 * card.us
         offset: Qt.point(0, 6 * card.us)
-        color: Theme.shadow
+        color: Qt.rgba(0, 0, 0, 0.28)
         visible: !card.unifiedFrame
     }
 
