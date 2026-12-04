@@ -1,4 +1,7 @@
 #!/bin/bash
+# Source of truth: https://github.com/kestrel-distro/vault (bin/kestrel-vault).
+# This copy ships with the shell while the package does not exist yet; the two
+# are kept byte-compatible by the vault repository's test suite.
 
 # kestrel:summary=Unlock the portable encrypted vault
 # kestrel:args=[unlock|lock|status|help]
