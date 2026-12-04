@@ -34,18 +34,19 @@ hl.config({
     -- MultiEffect). A floating terminal sits on the same plane, so the
     -- compositor shadow has to use the same geometry or the two read as
     -- different materials.
+    -- The desktop cards draw their drop with a MultiEffect: opaque black,
+    -- blurMax 32, offset (0, 6). The compositor cannot express that effect, so
+    -- the numbers that do carry over are copied and the alpha is the one value
+    -- tuned to sit at the same darkness: a 32 px kernel at power 3 is the same
+    -- falloff, and 33 % black keeps the peak where the blurred card shadow sits.
     shadow = {
       enabled = true,
-      range = 9,
-      render_power = 1,
+      range = 32,
+      render_power = 3,
       offset = "0 6",
-      color = 0x8c0a0807,
+      color = 0x55000000,
     },
 
-    -- A soft frost behind popouts and layer cards, matched to the desktop's
-    -- glass: the calendar blurs its wallpaper crop hard (MultiEffect, blurMax
-    -- 64), so a 4 px single-pass frost under the terminal read as barely blurred
-    -- next to it. Two passes widen the kernel without the cost of a huge size.
     blur = {
       enabled = true,
       size = 6,
