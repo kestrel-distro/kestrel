@@ -135,6 +135,7 @@ PanelWindow {
         // Insert new cards and reorder to match the newest-first incoming order.
         for (var j = 0; j < incoming.length; j++) {
             var p = incoming[j];
+            if (!p || p.id === undefined) continue;
             var cur = win.indexOfId(p.id);
             if (cur < 0)
                 cards.insert(j, { nid: p.id, entry: p });
@@ -176,10 +177,13 @@ PanelWindow {
 
     // The calendar's frosted material, for a card that floats over windows
     // instead of the desktop: the compositor blurs the wallpaper behind the
-    // toast stack, so the paper reads the same depth.
-    Item {
+    // toast stack, so the paper reads the same depth. The effect wants a
+    // PendingRegion, not an Item: assigning an Item is the "QObject* to
+    // PendingRegion*" error that killed the whole surface's blur, and the
+    // surface kept its frost only through this wrong binding.
+    Region {
         id: blurRegion
-        anchors.fill: parent
+        item: win.contentItem
     }
 
     function publishBlur() {

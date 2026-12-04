@@ -39,6 +39,10 @@ Item {
         case "layout-switcher": return layoutSwitcherComponent;
         case "theme": return themeComponent;
         case "weather": return weatherComponent;
+        // The monitor panel is the vendored omarchy surface; the rail chip's
+        // click lands here through the bar's menuRequested relay.
+        case "display":
+        case "monitor": return monitorComponent;
         case "media": return mediaComponent;
         default:
             if (MenuCatalog.widget(id)) console.error("frame menus: no host component for " + id);
@@ -93,6 +97,16 @@ Item {
     // The climate and calendar surfaces are the omarchy plugin panels the bar
     // style vendors, hosted directly instead of redrawn: they carry the layout
     // the rest of the desktop already reads.
+    Component {
+        id: monitorComponent
+        PluginPanelHost {
+            width: root.width
+            s: root.scale
+            open: root.open
+            panelSource: "barstyles/nomarchy/plugins/panels/monitor/Panel.qml"
+        }
+    }
+
     Component {
         id: weatherComponent
         PluginPanelHost {
