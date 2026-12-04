@@ -163,7 +163,7 @@ Rectangle {
     // under a MultiEffect that both blurs the wallpaper into it and draws the
     // drop. These are the same numbers, not an approximation of them:
     //   color    surface @ 0.38
-    //   gradient ink 5 % (0) -> surface 18 % (0.42) -> cardBot 32 % (1)
+    //   gradient ink 5 % (0) -> surface 18 % (0.42) -> surface 30 % (1)
     //   shadow   Theme.shadow, blur 1.0, scale 1.0, offset (0, 6), blurMax 32
     Rectangle {
         id: backing
@@ -176,7 +176,11 @@ Rectangle {
         readonly property Gradient gradientSpec: Gradient {
             GradientStop { position: 0.0; color: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05) }
             GradientStop { position: 0.42; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.18) }
-            GradientStop { position: 1.0; color: Qt.rgba(Theme.cardBot.r, Theme.cardBot.g, Theme.cardBot.b, 0.32) }
+            // The bottom stop is the surface, not cardBot: cardBot is the palette's
+            // deepest floor tone, and over a translucent toast it painted a black
+            // band across the lower half of the card. The calendar can carry that
+            // stop because its glass has an opaque blurred crop underneath.
+            GradientStop { position: 1.0; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.30) }
         }
     }
 

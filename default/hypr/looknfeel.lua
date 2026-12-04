@@ -41,9 +41,9 @@ hl.config({
     -- at the card's few-percent darkness instead of a slab.
     shadow = {
       enabled = true,
-      range = 16,
+      range = 14,
       render_power = 4,
-      offset = "0 6",
+      offset = "0 3",
       color = 0x40000000,
     },
 
