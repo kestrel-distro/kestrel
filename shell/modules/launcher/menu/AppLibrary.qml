@@ -55,6 +55,17 @@ QtObject {
         // delete flow already shells out for it.
     }
 
+    // Resolve a row's icon to a loadable URL. Desktop entries hand back a
+    // themed name or an absolute path; both need turning into a URL before an
+    // Image can show them.
+    function iconSource(icon) {
+        const value = String(icon || "");
+        if (value.length === 0) return "";
+        if (value.indexOf("file://") === 0 || value.indexOf("image://") === 0) return value;
+        if (value.charAt(0) === "/") return Util.fileUrl(value);
+        return "";
+    }
+
     function refreshIcons() {
         root.appsChanged();
     }
