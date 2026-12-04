@@ -364,5 +364,5 @@
   "update.hardware.bluetooth": {"icon":"󰂯","label":"Bluetooth","action":"kestrel-launch-floating-terminal-with-presentation kestrel-restart-bluetooth"},
   "update.hardware.trackpad": {"icon":"󰟸","label":"Trackpad","action":"kestrel-launch-floating-terminal-with-presentation kestrel-restart-trackpad"},
   "update.password.drive": {"icon":"","label":"Drive Encryption","action":"kestrel-launch-floating-terminal-with-presentation kestrel-drive-password"},
-  "update.password.user": {"icon":"","label":"User","action":"kestrel-launch-floating-terminal-with-presentation passwd"},
+  "update.password.user": {"icon":"","label":"User","action":"kestrel-launch-floating-terminal-with-presentation passwd"}
 }

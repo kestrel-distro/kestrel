@@ -157,10 +157,27 @@ Rectangle {
     // No hairline: a card is separated from the desktop by its shadow, exactly
     // like the calendar, not by a drawn border.
     border.width: 0
-    // Translucent paper over the popup's blurred backdrop.
-    color: card.unifiedFrame ? "transparent"
-        : Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.46)
+    // The calendar's glass wash: a vertical gradient, not a flat tint. WidgetGlass
+    // lays ink 5 % at the top, the surface through the middle and cardBot 32 % at
+    // the bottom; a card that sat flat beside it read as a different material.
+    color: "transparent"
+    gradient: card.unifiedFrame ? null : Gradient {
+        GradientStop { position: 0.0; color: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05) }
+        GradientStop { position: 0.42; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.18) }
+        GradientStop { position: 1.0; color: Qt.rgba(Theme.cardBot.r, Theme.cardBot.g, Theme.cardBot.b, 0.32) }
+    }
     implicitHeight: card.animatedImplicitHeight
+
+    // The calendar's drop: soft, straight down, no sideways offset.
+    RectangularShadow {
+        anchors.fill: parent
+        z: -1
+        radius: card.radius
+        blur: 20 * card.us
+        offset: Qt.point(0, 4 * card.us)
+        color: Qt.rgba(0, 0, 0, 0.18)
+        visible: !card.unifiedFrame
+    }
 
     // No drop. Cards stack 14 px apart, so any per-card shadow fills that gap
     // and reads as a band between them, and a shadow drawn under translucent
