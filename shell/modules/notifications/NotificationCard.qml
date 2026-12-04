@@ -151,41 +151,49 @@ Rectangle {
         easing.type: Easing.Linear
     }
 
-    // Sharp corners: the frame has no rounded plates, and a notification
-    // card is a frame element, not a floating pip.
+    // Sharp corners: the frame has no rounded plates, and a notification card
+    // is a frame element, not a floating pip.
     radius: 0
-    // No hairline: a card is separated from the desktop by its shadow, exactly
-    // like the calendar, not by a drawn border.
     border.width: 0
-    // The calendar's glass wash: a vertical gradient, not a flat tint. WidgetGlass
-    // lays ink 5 % at the top, the surface through the middle and cardBot 32 % at
-    // the bottom; a card that sat flat beside it read as a different material.
     color: "transparent"
-    // Declared as a property: an inline Gradient inside a ternary is not valid
-    // QML, and that parse error took the whole shell down.
-    readonly property Gradient paperWash: Gradient {
-        GradientStop { position: 0.0; color: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05) }
-        GradientStop { position: 0.42; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.18) }
-        GradientStop { position: 1.0; color: Qt.rgba(Theme.cardBot.r, Theme.cardBot.g, Theme.cardBot.b, 0.32) }
-    }
-    gradient: card.unifiedFrame ? null : card.paperWash
     implicitHeight: card.animatedImplicitHeight
 
-    // The calendar's drop: soft, straight down, no sideways offset.
-    RectangularShadow {
+    // ---- the calendar's card, copied -------------------------------------
+    // Desktop.qml's widgets are a backing rectangle with the WidgetGlass wash,
+    // under a MultiEffect that both blurs the wallpaper into it and draws the
+    // drop. These are the same numbers, not an approximation of them:
+    //   color    surface @ 0.38
+    //   gradient ink 5 % (0) -> surface 18 % (0.42) -> cardBot 32 % (1)
+    //   shadow   Theme.shadow, blur 1.0, scale 1.0, offset (0, 6), blurMax 32
+    Rectangle {
+        id: backing
         anchors.fill: parent
-        z: -1
         radius: card.radius
-        blur: 20 * card.us
-        offset: Qt.point(0, 4 * card.us)
-        color: Qt.rgba(0, 0, 0, 0.18)
+        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, card.unifiedFrame ? 0 : 0.38)
+        gradient: card.unifiedFrame ? null : backing.gradientSpec
         visible: !card.unifiedFrame
+
+        readonly property Gradient gradientSpec: Gradient {
+            GradientStop { position: 0.0; color: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05) }
+            GradientStop { position: 0.42; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.18) }
+            GradientStop { position: 1.0; color: Qt.rgba(Theme.cardBot.r, Theme.cardBot.g, Theme.cardBot.b, 0.32) }
+        }
     }
 
-    // No drop. Cards stack 14 px apart, so any per-card shadow fills that gap
-    // and reads as a band between them, and a shadow drawn under translucent
-    // paper shows through it. The card is separated by its paper and its frost
-    // instead - the same way the bar's own plates sit on the frame.
+    MultiEffect {
+        source: backing
+        anchors.fill: backing
+        visible: !card.unifiedFrame
+        shadowEnabled: true
+        shadowColor: Theme.shadow
+        shadowBlur: 1.0
+        shadowScale: 1.0
+        shadowHorizontalOffset: 0
+        shadowVerticalOffset: 6
+        blurMax: 32
+        autoPaddingEnabled: true
+    }
+
     // A hidden, unclamped copy of the body, used only to learn whether the real
     // body would overflow the compact clamp (so the chevron appears only when it
     // has something to show). Never painted.
