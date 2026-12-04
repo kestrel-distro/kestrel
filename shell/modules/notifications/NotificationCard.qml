@@ -161,11 +161,14 @@ Rectangle {
     // lays ink 5 % at the top, the surface through the middle and cardBot 32 % at
     // the bottom; a card that sat flat beside it read as a different material.
     color: "transparent"
-    gradient: card.unifiedFrame ? null : Gradient {
+    // Declared as a property: an inline Gradient inside a ternary is not valid
+    // QML, and that parse error took the whole shell down.
+    readonly property Gradient paperWash: Gradient {
         GradientStop { position: 0.0; color: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05) }
         GradientStop { position: 0.42; color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.18) }
         GradientStop { position: 1.0; color: Qt.rgba(Theme.cardBot.r, Theme.cardBot.g, Theme.cardBot.b, 0.32) }
     }
+    gradient: card.unifiedFrame ? null : card.paperWash
     implicitHeight: card.animatedImplicitHeight
 
     // The calendar's drop: soft, straight down, no sideways offset.
