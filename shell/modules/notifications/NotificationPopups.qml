@@ -74,12 +74,19 @@ PanelWindow {
     margins.right: inset + margin
     margins.bottom: inset + margin
 
-    implicitWidth: 400 * win.us
+    // A shadow paints outside the card, and a Wayland surface clips everything
+    // outside itself - so the surface has to be bigger than the column by the
+    // room the drop needs, or every shadow is cut at the window edge. gutter is
+    // the side/top room, drop the extra below for the 6 px offset and its blur.
+    readonly property real gutter: 18 * win.us
+    readonly property real drop: 24 * win.us
+
+    implicitWidth: 400 * win.us + 2 * gutter
     // ListView skips relayout for a card that grows mid-arrival; follow the painted cards too
     readonly property real paintedHeight: cards.count === 0 ? 0
         : position === "BottomRight" ? list.height - list.contentItem.y - list.contentItem.childrenRect.y
         : list.contentItem.y + list.contentItem.childrenRect.y + list.contentItem.childrenRect.height
-    implicitHeight: Math.max(1, list.contentHeight, paintedHeight, exitFloor)
+    implicitHeight: Math.max(1, list.contentHeight, paintedHeight, exitFloor) + gutter + drop
     // Height held for a leaving card, released once its exit has finished. This
     // must outlast the whole dismiss: the flicked card slides out over notifOut,
     // then the cards below wait that long and rise over durFastSpatial. Releasing
@@ -186,10 +193,16 @@ PanelWindow {
 
     ListView {
         id: list
+        // Inset by the shadow room so cards keep the same on-screen position and
+        // their drops land inside the surface instead of on its edge.
         anchors.left: parent.left
         anchors.right: parent.right
+        anchors.leftMargin: win.gutter
+        anchors.rightMargin: win.gutter
         anchors.top: win.position === "BottomRight" ? undefined : parent.top
         anchors.bottom: win.position === "BottomRight" ? parent.bottom : undefined
+        anchors.topMargin: win.position === "BottomRight" ? 0 : win.gutter
+        anchors.bottomMargin: win.position === "BottomRight" ? win.gutter + win.drop : 0
         // never the content's height: that fed every card back into the layout
         height: win.modelData ? win.modelData.height : 0
         spacing: 14 * win.us
