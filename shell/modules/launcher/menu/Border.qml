@@ -11,6 +11,15 @@ QtObject {
                  widths: { top: 0, right: 0, bottom: 0, left: 0 } };
     }
 
+    // One-colour, one-width description. The reference menu exposed this as
+    // the shorthand every surface used; the Kestrel stub only had the verbose
+    // form, so a ConfirmDialog calling flat() threw and the menu never opened.
+    function flat(color, width) {
+        const w = Math.max(0, Math.round(Number(width) || 0));
+        return { color: color, gradient: null,
+                 widths: { top: w, right: w, bottom: w, left: w } };
+    }
+
     function surfaceSpec(section, role, color, width) {
         const w = Math.max(0, Math.round(Number(width) || 0));
         return { color: color, gradient: null,

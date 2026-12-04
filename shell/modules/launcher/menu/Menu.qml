@@ -113,6 +113,10 @@ Item {
   property bool searchDivider: false
   property int layoutSerial: 0
   property int cardWidth: Math.min(root.dmenuActive ? Style.space(root.dmenuWidth) : ((root.activeMenu === "trigger.capture.screenrecord" || root.activeMenu === "style.font") ? Style.space(520) : Style.space(300)), panel.availableCardWidth - Style.gapsOut * 2)
+  // Delegates live in their own scope and reach the list through `root`, so the
+  // model has to be a property, not just an id.
+  readonly property alias displayModel: rowsModel
+
   property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, displayModel.count, filterText) : rowListHeight(layoutSerial, displayModel.count, filterText, searchDivider)
   property int cardHeight: Math.min(
     contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight),
@@ -931,7 +935,7 @@ Item {
 
     Qt.callLater(function() { keyCatcher.forceActiveFocus() })
   }
-  ListModel { id: displayModel }
+  ListModel { id: rowsModel }
 
   // ----------------------------------------------------------- route surface
   //

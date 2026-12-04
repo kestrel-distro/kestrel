@@ -63,12 +63,20 @@ term_cursor="${C[cursor]:-${C[foreground]}}"
 
 # Running terminals take the new palette over OSC; the server owns no tty, so
 # each client's stdout is the channel.
-pgrep -x 'foot|footclient' >/dev/null || exit 0
+# foot re-reads its config on SIGUSR1, which covers terminals whose tty we
+# cannot reach (a foot --server session owns the pty, not the client).
+pkill -USR1 -x foot 2>/dev/null || true
+pkill -USR1 -x footclient 2>/dev/null || true
+
+# pgrep -x matches one exact process name: a 'foot|footclient' pattern matches
+# neither, which is why running terminals never took the palette over OSC.
+foot_pids() { pgrep -x foot; pgrep -x footclient; }
+[[ -n $(foot_pids) ]] || exit 0
 
 foot_osc=$(kestrel-theme-osc "$colors_toml")
 [[ -n $foot_osc ]] || exit 0
 
-for foot_pid in $(pgrep -x 'foot|footclient'); do
+for foot_pid in $(foot_pids); do
   for client_pid in "$foot_pid" $(pgrep -P "$foot_pid"); do
     tty=$(readlink "/proc/$client_pid/fd/1" 2>/dev/null)
     [[ $tty == /dev/pts/* ]] && printf '%b' "$foot_osc" >"$tty"
