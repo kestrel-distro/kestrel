@@ -72,7 +72,15 @@ Item {
     }
     Component { id: dividerComponent; MenuDivider { scale: root.scale } }
     Component { id: spacerComponent; MenuSpacer { scale: root.scale } }
-    Component { id: clockComponent; MenuClock { width: root.width; s: root.scale; open: root.open } }
+    Component {
+        id: clockComponent
+        PluginPanelHost {
+            width: root.width
+            s: root.scale
+            open: root.open
+            panelSource: "barstyles/nomarchy/plugins/panels/clock/Panel.qml"
+        }
+    }
     Component { id: notificationsComponent; MenuNotifications { width: root.width; height: implicitHeight; s: root.scale; open: root.open } }
     Component { id: networkComponent; MenuNetwork { width: root.width; s: root.scale; open: root.open } }
     Component { id: bluetoothComponent; MenuBluetooth { width: root.width; s: root.scale; open: root.open } }
@@ -82,6 +90,17 @@ Item {
     Component { id: quickActionsComponent; MenuQuickActions { width: root.width; s: root.scale; open: root.open } }
     Component { id: layoutSwitcherComponent; MenuLayoutSwitcher { width: root.width; s: root.scale; open: root.open } }
     Component { id: themeComponent; MenuTheme { width: root.width; s: root.scale; open: root.open } }
-    Component { id: weatherComponent; MenuWeather { width: root.width; s: root.scale; open: root.open } }
+    // The climate and calendar surfaces are the omarchy plugin panels the bar
+    // style vendors, hosted directly instead of redrawn: they carry the layout
+    // the rest of the desktop already reads.
+    Component {
+        id: weatherComponent
+        PluginPanelHost {
+            width: root.width
+            s: root.scale
+            open: root.open
+            panelSource: "barstyles/nomarchy/plugins/panels/weather/Panel.qml"
+        }
+    }
     Component { id: mediaComponent; MenuMedia { width: root.width; s: root.scale; open: root.open } }
 }
