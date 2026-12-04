@@ -35,16 +35,16 @@ hl.config({
     -- compositor shadow has to use the same geometry or the two read as
     -- different materials.
     -- The desktop cards draw their drop with a MultiEffect: opaque black,
-    -- blurMax 32, offset (0, 6). The compositor cannot express that effect, so
-    -- the numbers that do carry over are copied and the alpha is the one value
-    -- tuned to sit at the same darkness: a 32 px kernel at power 3 is the same
-    -- falloff, and 33 % black keeps the peak where the blurred card shadow sits.
+    -- blurMax 32, blur 1.0, offset (0, 6). blurMax 32 at full blur is a gaussian
+    -- with a ~16 px sigma, so the compositor kernel is 16 px at power 4 - the
+    -- same spread - and the alpha is the one tuned value, set so the peak sits
+    -- at the card's few-percent darkness instead of a slab.
     shadow = {
       enabled = true,
-      range = 32,
-      render_power = 3,
+      range = 16,
+      render_power = 4,
       offset = "0 6",
-      color = 0x55000000,
+      color = 0x40000000,
     },
 
     blur = {
