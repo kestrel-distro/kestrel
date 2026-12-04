@@ -12,6 +12,10 @@ Item {
 
     required property string edge
     required property real scale
+    // The host relays this to the frame menu, which hosts the vendored monitor
+    // panel. Without a signal the chip was a dead button: scroll-only, nothing
+    // to click.
+    signal menuRequested(string id, rect ownerRect)
 
     implicitWidth: btn.implicitWidth
     implicitHeight: btn.implicitHeight
@@ -28,5 +32,6 @@ Item {
         icon: "video-display"
         scrollable: true
         onScrolled: delta => root.nudge(delta)
+        onClicked: root.menuRequested("display", Qt.rect(0, 0, btn.width, btn.height))
     }
 }

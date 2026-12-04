@@ -92,7 +92,7 @@ Item {
 
     Component { id: logoComponent; RailLogo { edge: root.edge; scale: root.scale } }
     Component { id: cpuComponent; RailCpu { edge: root.edge; scale: root.scale } }
-    Component { id: displayComponent; RailDisplay { edge: root.edge; scale: root.scale } }
+    Component { id: displayComponent; RailDisplay { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
     Component { id: ocrComponent; RailOcr { edge: root.edge; scale: root.scale } }
     Component { id: keyboardComponent; RailKeyboard { edge: root.edge; scale: root.scale } }
     Component { id: updatesComponent; RailUpdates { edge: root.edge; scale: root.scale } }

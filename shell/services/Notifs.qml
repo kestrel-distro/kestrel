@@ -81,6 +81,13 @@ Singleton {
     // Popup timer rule (contract 07 sec 8): critical or expire_timeout 0 persists;
     // -1 uses popupDuration; n>0 uses min(popupDuration, n).
     function popupTtl(n) {
+        // The card delegate can outlive the service's copy of the notification
+        // (a dismissal animates out while popups has already dropped it), so a
+        // dead reference reaches this before the reaper cleans up. Persisting
+        // for a dead object is the safe answer: no timer, card leaves on its own
+        // removal path.
+        if (!n)
+            return -1;
         if (n.urgency === NotificationUrgency.Critical) return -1;
         var et = n.expireTimeout;
         if (et === 0) return -1;
@@ -286,8 +293,15 @@ Singleton {
             n.tracked = true;
             root.hookClosed(n);
             if (!root.dnd) {
-                root.addPopup(n);
-                root.chime(n);
+                if (n && n.id !== undefined && n.urgency !== undefined) {
+                    root.addPopup(n);
+                    root.chime(n);
+                } else {
+                    // A torn-down mirrored notification: it never had a full
+                    // shape, and feeding it to addPopup is what produced cards
+                    // that could not be closed (popupTtl(null) threw).
+                    root.markSeen();
+                }
             }
             root.trimHistory();
         }
