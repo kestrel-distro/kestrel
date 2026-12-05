@@ -10,6 +10,11 @@ import "Model.js" as Model
 Panel {
   id: root
   moduleName: "omarchy.monitor"
+  // The menu host needs a real height: the KeyboardPanel measures itself
+  // from its content; expose the same number the popout path used.
+  readonly property real measuredHeight: panel.contentHeight > 0
+      ? panel.contentHeight + Style.space(24)
+      : 560
   ipcTarget: "omarchy.monitor"
   manageIpc: false
 

@@ -29,6 +29,11 @@ Panel {
   // slot up the same way.
   property var hostWidget: null
   readonly property var barIdentity: hostWidget || root
+    // The menu host needs a real height: the KeyboardPanel measures itself
+    // from its content; expose the same number the popout path used.
+    readonly property real measuredHeight: panel.contentHeight > 0
+        ? panel.contentHeight + Style.space(24)
+        : 560
 
   // ---- Today. SystemClock keeps this honest across midnight so the
   //      highlight rolls over without the panel being reopened.
