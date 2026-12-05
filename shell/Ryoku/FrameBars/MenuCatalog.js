@@ -2,6 +2,7 @@ const anchorIds = ["bottom", "bottom-left", "bottom-right", "left", "right", "to
 const widgets = {
     "audio-input": { id: "audio-input", nested: false },
     "audio-output": { id: "audio-output", nested: false },
+    "display": { id: "display", nested: false },
     "bluetooth": { id: "bluetooth", nested: false },
     "clipboard": { id: "clipboard", nested: false },
     "clock": { id: "clock", nested: false },
@@ -22,6 +23,10 @@ const menus = {
     wallpaper: { id: "wallpaper", anchor: "bottom", minWidth: 1400, expansion: "always", widgets: ["theme", "wallpaper"] },
     theme: { id: "theme", anchor: "right", minWidth: 320, expansion: "never", widgets: ["theme"] },
     weather: { id: "weather", anchor: "right", minWidth: 320, expansion: "never", widgets: ["weather"] },
+    // The rail clock's calendar and the display chip's panel: the chips ask for
+    // these menus by id, and a missing record silently dropped the click.
+    clock: { id: "clock", anchor: "right", minWidth: 380, expansion: "never", widgets: ["clock"] },
+    display: { id: "display", anchor: "right", minWidth: 320, expansion: "never", widgets: ["display"] },
 };
 const surfaces = {};
 const actions = {

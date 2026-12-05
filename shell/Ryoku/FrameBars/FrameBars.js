@@ -62,6 +62,8 @@ function defaultConfig(menuCatalog) {
             wallpaper: { anchor: "bottom", minWidth: 1400, expansion: "always", widgets: ["theme", "wallpaper"] },
             theme: { anchor: "right", minWidth: 320, expansion: "never", widgets: ["theme"] },
             weather: { anchor: "right", minWidth: 320, expansion: "never", widgets: ["weather"] },
+            clock: { anchor: "right", minWidth: 380, expansion: "never", widgets: ["clock"] },
+            display: { anchor: "right", minWidth: 320, expansion: "never", widgets: ["display"] },
         },
         surfaces: {},
     };
