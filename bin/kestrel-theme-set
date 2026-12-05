@@ -448,6 +448,16 @@ echo "$THEME_NAME" >"$CURRENT_THEME_NAME_PATH"
 # the theme hooks run.
 colors_payload=$([[ -f $CURRENT_THEME_PATH/colors.toml ]] && base64 -w 0 "$CURRENT_THEME_PATH/colors.toml")
 shell_payload=$([[ -f $CURRENT_THEME_PATH/shell.toml ]] && base64 -w 0 "$CURRENT_THEME_PATH/shell.toml")
+
+# Per-surface palettes ship as separate files (shell.popups.toml, shell.menu.toml,
+# shell.launcher.toml); merge them into one payload so a theme switch recolours
+# every surface, not just the bar.
+extra_toml=""
+for part in "$CURRENT_THEME_PATH"/shell.popups.toml "$CURRENT_THEME_PATH"/shell.menu.toml "$CURRENT_THEME_PATH"/shell.launcher.toml; do
+  [[ -f $part ]] || continue
+  extra_toml+=$'\n'$(cat "$part")
+done
+[[ -n $extra_toml ]] && shell_payload=$(printf '%s' "$shell_payload$extra_toml" | base64 -w 0)
 if [[ $THEME_HEADLESS == "1" ]]; then
   # No shell/session bus exists during ISO chroot finalization, but the first
   # real login still needs a current background symlink for kestrel-shell to
