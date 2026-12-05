@@ -473,7 +473,11 @@ Item {
             return;
         }
         const rec = MenuState.recordFor(root.records, surfaceID);
-        if (!rec) return;
+        if (!rec) {
+            console.log("[menu-open] " + surfaceID + ": NO RECORD (surface dropped). known="
+                + root.records.map(r => r.id).join(","));
+            return;
+        }
         // Asking again for the surface that already owns this anchor closes it:
         // a bar button and its command both read as one toggle. Keyring and
         // voice are daemon lifecycle surfaces, not user toggles: a fresh prompt
