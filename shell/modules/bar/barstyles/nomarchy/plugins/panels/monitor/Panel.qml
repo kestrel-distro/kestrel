@@ -2,7 +2,6 @@ import QtQuick 6.11
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
-import "../../../../../../../Ryoku/Ui/Singletons"
 import qs.Ui
 import qs.Commons
 import "Model.js" as Model

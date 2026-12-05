@@ -101,6 +101,7 @@ Item {
     // minimumWidth; the manager animates the panel to and from this target.
     readonly property real restW: root.minWidth
     readonly property real restH: (root.sideMenu || root.fillsBand) ? root.bandH : Math.min(root.contentH, root.bandH)
+
     // A top/bottom menu opens over the widget that summoned it, clamped inside
     // the side rails, instead of always jumping to the centre of the screen --
     // the same "grows out of its trigger" reading the side rails already give.
@@ -178,7 +179,15 @@ Item {
         // A folder bar style hides the frame band, so a menu that would ride it
         // paints its own card here instead, in the same rect the band would fill.
         Rectangle {
-            visible: !!(root.manager && root.manager.topBar)
+            // The vendored panel surfaces (calendar, climate, display) draw
+            // their own card over this rect, so the fallback sheet behind them
+            // would only show through as an empty slab.
+            readonly property bool selfDrawing: {
+                if (root.widgetIds.length !== 1) return false;
+                const only = String(root.widgetIds[0]);
+                return only === "clock" || only === "weather" || only === "display" || only === "monitor";
+            }
+            visible: !!(root.manager && root.manager.topBar) && !selfDrawing
             x: menuBody.x
             y: menuBody.y
             width: root.restW

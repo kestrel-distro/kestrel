@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../Ryoku/FrameBars"
-import "framebars/menus"
 
 // Finite host for menu widgets: a closed switch resolves the generic
 // composition primitives Task 6 ships. A catalogued but not-yet-implemented
@@ -45,7 +43,7 @@ Item {
         case "monitor": return monitorComponent;
         case "media": return mediaComponent;
         default:
-            if (MenuCatalog.widget(id)) console.error("frame menus: no host component for " + id);
+            console.error("frame menus: no host component for " + id);
             return null;
         }
     }
@@ -63,17 +61,10 @@ Item {
         sourceComponent: root.componentFor(root.widgetId)
     }
 
-    Component {
-        id: containerComponent
-        MenuContainer {
-            width: root.width
-            scale: root.scale
-            open: root.open
-            depth: root.depth
-            orientation: root.widgetData && root.widgetData.orientation ? root.widgetData.orientation : "vertical"
-            widgets: root.widgetData && root.widgetData.widgets ? root.widgetData.widgets : []
-        }
-    }
+    // Nested groups are flattened by the column before they reach this host:
+    // a container component here would have to name this host back (a type
+    // cycle, which fails the configuration load) or name itself (illegal).
+    Component { id: containerComponent; Item { width: root.width; implicitHeight: 0 } }
     Component { id: dividerComponent; MenuDivider { scale: root.scale } }
     Component { id: spacerComponent; MenuSpacer { scale: root.scale } }
     Component {
@@ -82,7 +73,7 @@ Item {
             width: root.width
             s: root.scale
             open: root.open
-            panelSource: "barstyles/nomarchy/plugins/panels/clock/Panel.qml"
+            panelSource: "../../barstyles/nomarchy/plugins/panels/clock/Panel.qml"
         }
     }
     Component { id: notificationsComponent; MenuNotifications { width: root.width; height: implicitHeight; s: root.scale; open: root.open } }
@@ -103,7 +94,7 @@ Item {
             width: root.width
             s: root.scale
             open: root.open
-            panelSource: "barstyles/nomarchy/plugins/panels/monitor/Panel.qml"
+            panelSource: "../../barstyles/nomarchy/plugins/panels/monitor/Panel.qml"
         }
     }
 
@@ -113,7 +104,7 @@ Item {
             width: root.width
             s: root.scale
             open: root.open
-            panelSource: "barstyles/nomarchy/plugins/panels/weather/Panel.qml"
+            panelSource: "../../barstyles/nomarchy/plugins/panels/weather/Panel.qml"
         }
     }
     Component { id: mediaComponent; MenuMedia { width: root.width; s: root.scale; open: root.open } }

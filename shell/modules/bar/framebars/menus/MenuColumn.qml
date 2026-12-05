@@ -34,6 +34,26 @@ Item {
         return true;
     }
 
+    // Containers are expanded here, not rendered as their own type: a nested
+    // group would need the host to name a container that names the host back,
+    // and this engine fails a whole config load on that type cycle.
+    readonly property var flatWidgets: root.flatten(root.widgets, 0)
+
+    function flatten(list, depth) {
+        var out = [];
+        if (!list || depth > 3) return out;
+        for (var i = 0; i < list.length; ++i) {
+            var w = list[i];
+            var id = (typeof w === "string") ? w : (w && w.id ? w.id : "");
+            if (id === "container" && w && w.widgets && w.widgets.length > 0) {
+                out = out.concat(root.flatten(w.widgets, depth + 1));
+                continue;
+            }
+            out.push(w);
+        }
+        return out;
+    }
+
     readonly property real pad: 20 * scale
     implicitWidth: column.implicitWidth + pad * 2
     implicitHeight: column.implicitHeight + pad * 2
@@ -56,7 +76,7 @@ Item {
 
             Repeater {
                 id: hosts
-                model: root.mounted || root.retain ? root.widgets : []
+                model: root.mounted || root.retain ? root.flatWidgets : []
                 delegate: MenuHostLoader {
                     required property var modelData
                     width: column.width
