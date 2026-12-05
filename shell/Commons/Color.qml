@@ -17,7 +17,10 @@ QtObject {
     || home + "/.local/state"
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME")
     || home + "/.config"
-  readonly property string currentThemePath: stateHome + "/omarchy/current/theme"
+  // Kestrel's theme state lives under kestrel/, not omarchy/: kestrel-theme-set
+  // stages to ~/.local/state/kestrel/current/theme. The omarchy path is the
+  // upstream default and always misses here.
+  readonly property string currentThemePath: stateHome + "/kestrel/current/theme"
 
   property color foreground: "#cacccc"
   property color background: "#101315"
@@ -250,7 +253,7 @@ QtObject {
   // CLI takes effect live without restarting the shell; absent by default.
   property FileView userShellFile: FileView {
     id: userShellFile
-    path: root.configHome + "/omarchy/shell.toml"
+    path: root.configHome + "/kestrel/shell.toml"
     watchChanges: true
     printErrors: false
     onLoaded: root.loadUserShell(text())
