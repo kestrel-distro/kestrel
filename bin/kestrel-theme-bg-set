@@ -20,6 +20,15 @@ fi
 # Create symlink to the new background media
 ln -nsf "$BACKGROUND" "$CURRENT_BACKGROUND_LINK"
 
+# The session shell paints its still from <config>/ryoku/wallpaper, so a still
+# must land there for the desktop to retake it live; the FileView watching that
+# file reloads and repaints. A video has no still to paint while the wallpaper
+# daemon is not shipped, so the file keeps the last still instead.
+if [[ $BACKGROUND =~ \.(jpg|jpeg|png|webp)$ ]]; then
+  mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/ryoku"
+  printf '%s\n' "$BACKGROUND" >"${XDG_CONFIG_HOME:-$HOME/.config}/ryoku/wallpaper"
+fi
+
 # Update the live shell background immediately when it is running. The
 # background plugin also polls this symlink, but IPC avoids the visible delay.
 kestrel-shell -q background set "$BACKGROUND"
