@@ -28,25 +28,33 @@ adds a per-task hint path:
   and `kestrel-background` cgroups.
 - **Scheduler:** `scx_kestrel` (an `scx_layered` fork) reads the hint through
   `scx_bpf_task_hint()` and applies its baked layer set, selectable through
-  `scx_loader`/`scxctl`.
+  `scx_loader`/`scxctl` (`kestrel scx`).
 
-`scx_kestrel` is the default in the live session; `scx_bpfland` remains
-available as the fallback. `kestrel-bench` still runs the A/B so a future
-change has to earn its place.
+`scx_kestrel` is the default of the session; `scx_bpfland` remains available as
+the fallback. `kestrel-bench` still runs the A/B so a future change has to earn
+its place.
 
 ## What is in the box
 
-- **Hyprland** for window management and **Quickshell** for the desktop: top
-  bar, launcher, notifications, OSD, screensaver, theme-aware and scriptable
-  throughout.
+- **Hyprland** for window management and **Quickshell** for the desktop: the top
+  bar and rails, launcher, notifications, OSD, screensaver, theme-aware and
+  scriptable throughout.
 - **foot** as the terminal, one shared server in the `kestrel-term` slice, with
   a per-window palette so terminals opened after a theme switch match. **fish**
   is the login shell; scripts stay bash.
 - **Desktop applications**: Neovim, Zen (Chromium fallback), Obsidian,
-  LibreOffice, Kdenlive, OBS Studio, and a Winamp-style music player.
-- **The `kestrel` CLI**: one entry point (`kestrel <group> <command>`) over
-  `bin/`, covering themes, screenshots, packaging, hardware and system
-  configuration.
+  LibreOffice, Kdenlive, OBS Studio, and Cliamp, a Winamp-style terminal music
+  player.
+- **24 themes**, including the two Kestrel themes (Titan Dark, Titan Light),
+  applied to the compositor, the shell, foot, fish, starship and fastfetch from
+  one command.
+- **The `kestrel` CLI**: one entry point (`kestrel <group> <command>`) over 411
+  `bin/` commands, covering themes, screenshots, capture, audio, networking,
+  hardware, packages and system configuration.
+- **A portable vault**: the ISO can carry an encrypted folder that mounts
+  read-only with a copy-on-write overlay, so a session can write and the medium
+  never changes. See [`vault`](https://github.com/kestrel-distro/vault) and
+  [manual/52-portable-vault.md](manual/52-portable-vault.md).
 - **Rolling updates on Arch**, with an automatic Btrfs snapshot before every
   upgrade and rollback from the boot menu.
 - **Agentic tooling** installed through `mise`, so AI coding agents are
@@ -56,8 +64,14 @@ change has to earn its place.
 
 ## Installing
 
-Install Kestrel from the [live ISO](https://github.com/kestrel-distro/iso). The
-image boots a full Kestrel desktop rather than a text installer. From the
+Install Kestrel from the [live ISO](https://github.com/kestrel-distro/iso).
+The image is published on the
+[`iso` releases page](https://github.com/kestrel-distro/iso/releases/latest) as
+split parts; `cat kestrel-*.iso.0*.part > kestrel.iso` reassembles it and
+`ASSEMBLY.txt` records the sizes and checksums. To build one yourself, see
+`iso/bin/kestrel-iso-make`.
+
+The image boots a full Kestrel desktop rather than a text installer. From the
 Super+D menu, **Install Kestrel** writes the running system to the selected
 disk.
 
@@ -71,8 +85,9 @@ boot. The live image boots the Kestrel kernel.
 ## Updating
 
 Kestrel is rolling and tracks Arch directly. Update with `sudo pacman -Syu` and
-an AUR helper such as `yay -Sua` for AUR packages. There is no `kestrel update`
-command and no release channels: the system is the Arch base it was installed
+an AUR helper such as `yay -Sua` for AUR packages. Kestrel's own packages come
+from the signed `[kestrel]` repository; there are no release channels and no
+separate update command, because the system is the Arch base it was installed
 from plus what Arch, the AUR and `[kestrel]` provide.
 
 A post-transaction hook records a recovery snapshot after every upgrade
@@ -87,6 +102,17 @@ measures the foot worker matrix, and samples peak PSS for
 Hyprland, Quickshell, foot, footclient and the other shipped processes. Results
 land under `~/.cache/kestrel/vm-logs/bench-*` on the host.
 
+## Releases
+
+| Tag | Date | Image |
+|---|---|---|
+| [`v0.1.0`](https://github.com/kestrel-distro/iso/releases/tag/v0.1.0) | 04/12/2026 | `kestrel-2026.12.04-0453-x86_64.iso`, three parts plus `ASSEMBLY.txt` and `SHA256SUMS.parts` |
+
+The payload and the image both move faster than the tags: a local
+`iso/bin/kestrel-iso-make --local-source` build ships the current checkout, and
+`iso/bin/kestrel-iso-verify` proves the shell inside an image matches the tree
+it claims to.
+
 ## Repository layout
 
 - `bin/` the `kestrel-*` commands placed on `PATH`.
@@ -95,9 +121,10 @@ land under `~/.cache/kestrel/vm-logs/bench-*` on the host.
 - `default/` system integration: systemd units, libalpm hooks, Limine, snapper,
   Plymouth, SDDM, `default/themed/` templates, and related files.
 - `etc/` the `/etc` drop-ins Kestrel owns outright.
-- `install/` the install and finalize scripts the ISO runs against a target.
+- `install/` the install and finalize scripts the ISO runs against a target,
+  plus the `*.packages` lists that define the image.
 - `shell/` the Quickshell desktop.
-- `themes/` the themes.
+- `themes/` the 24 themes.
 - `brand/` the logo source and the generator for derived brand assets.
 - `packaging/` the source packages built from this repository
   (`libkestrel-hint`, `kestrel-broker`).
@@ -175,7 +202,8 @@ Maintainer documentation is in
 
 ## Related repositories
 
-- [`iso`](https://github.com/kestrel-distro/iso) — live image and installer.
+- [`iso`](https://github.com/kestrel-distro/iso) — live image, installer, flash
+  and release tools.
 - [`kernel`](https://github.com/kestrel-distro/kernel) — `linux-kestrel`.
 - [`desktop`](https://github.com/kestrel-distro/desktop) — desktop library
   closure and metapackage.
@@ -186,6 +214,8 @@ Maintainer documentation is in
 - [`scx`](https://github.com/kestrel-distro/scx),
   [`scx-loader`](https://github.com/kestrel-distro/scx-loader) — the scheduler
   and its loader.
+- [`vault`](https://github.com/kestrel-distro/vault) — the portable encrypted
+  vault.
 - [`packages`](https://github.com/kestrel-distro/packages),
   [`docs`](https://github.com/kestrel-distro/docs).
 
