@@ -5,6 +5,7 @@ import Quickshell
 import "../../Ryoku/FrameBars"
 import "framebars/widgets"
 import "../../services"
+import qs.Commons
 
 // Maps a catalogue id to its Rail* component and forwards the widget's intents
 // (menu open, bar action) up to the frame. A self-hiding widget collapses the
@@ -20,6 +21,62 @@ Item {
     property real zoneAvail: -1
     signal menuRequested(string id, rect ownerRect)
     signal actionRequested(string id)
+
+    // The strip the chips and their popups live on, in the rail's own units.
+    readonly property real railStrip: {
+        const rails = Config.normalizedFrameBars.rails;
+        const rail = rails ? rails[root.edge] : null;
+        const base = rail && rail.size ? rail.size
+            : (root.edge === "left" || root.edge === "right" ? 48 : 26);
+        return base * root.scale;
+    }
+
+    // The bar object the vendored panel widgets are written against. The
+    // reference bar injects its own Bar instance into every widget slot; the
+    // rail answers the same contract from its own geometry, so those widgets
+    // run here unmodified: each chip anchors its popup to itself and reads
+    // its colors and fonts from this scope.
+    readonly property QtObject railBar: QtObject {
+        property string position: root.edge
+        property bool vertical: root.edge === "left" || root.edge === "right"
+        property real barSize: root.railStrip
+        property color foreground: Color.foreground
+        property color barForeground: Color.foreground
+        property string fontFamily: Style.fontFamily
+        property var activePopout: null
+        property var clickTargets: []
+        property bool centerHoverRevealSuppressed: false
+        // Click-target and tooltip plumbing, copied from the reference bar's
+        // own implementations: the vendored buttons call these on every press
+        // and hover, so the scope must answer with the same shapes.
+        function registerClickTarget(target) {
+            if (!target || clickTargets.indexOf(target) !== -1) return
+            var next = clickTargets.slice()
+            next.push(target)
+            clickTargets = next
+        }
+        function unregisterClickTarget(target) {
+            var next = clickTargets.filter(function(item) { return item !== target })
+            clickTargets = next
+        }
+        function showTooltip(target, text) {}
+        function hideTooltip(target) {}
+        // One popout at a time, like the reference bar: a chip opening its
+        // panel closes whichever panel owned the popout before it.
+        function requestPopout(owner) {
+            if (activePopout === owner) return
+            if (activePopout) {
+                if ("closeForPopoutSwitch" in activePopout) activePopout.closeForPopoutSwitch()
+                else if ("close" in activePopout) activePopout.close()
+            }
+            activePopout = owner
+        }
+        function releasePopout(owner) { if (activePopout === owner) activePopout = null }
+        function targetBelongsToWindow() { return true }
+        function setCenterHoverRevealSuppressed(value) { centerHoverRevealSuppressed = value }
+        function switchPanelFrom() { return false }
+        function run(command) { if (command) Quickshell.execDetached(["sh", "-c", String(command)]) }
+    }
 
     readonly property bool loaded: widgetLoader.item !== null
     // The item's own implicitWidth is already 0 when it self-hides (a widget
@@ -92,18 +149,18 @@ Item {
 
     Component { id: logoComponent; RailLogo { edge: root.edge; scale: root.scale } }
     Component { id: cpuComponent; RailCpu { edge: root.edge; scale: root.scale } }
-    Component { id: displayComponent; RailDisplay { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
+    Component { id: displayComponent; RailDisplay { edge: root.edge; scale: root.scale; railBar: root.railBar; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
     Component { id: ocrComponent; RailOcr { edge: root.edge; scale: root.scale } }
     Component { id: keyboardComponent; RailKeyboard { edge: root.edge; scale: root.scale } }
     Component { id: updatesComponent; RailUpdates { edge: root.edge; scale: root.scale } }
-    Component { id: weatherComponent; RailWeather { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
+    Component { id: weatherComponent; RailWeather { edge: root.edge; scale: root.scale; railBar: root.railBar; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
     Component { id: indicatorComponent; RailIndicator { edge: root.edge; scale: root.scale; indicatorId: root.widgetId } }
     Component {
         id: indicatorsComponent
         RailIndicators { edge: root.edge; scale: root.scale }
     }
 
-    Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
+    Component { id: clockComponent; RailClock { edge: root.edge; scale: root.scale; railBar: root.railBar; onMenuRequested: (id, r) => root.menuRequested(id, r) } }
     Component { id: workspacesComponent; RailWorkspaces { edge: root.edge; scale: root.scale } }
     Component { id: trayComponent; RailTray { edge: root.edge; scale: root.scale } }
     Component { id: quickSettingsComponent; RailQuickSettings { edge: root.edge; scale: root.scale } }

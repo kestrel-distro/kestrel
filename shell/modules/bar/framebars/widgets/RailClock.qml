@@ -1,53 +1,40 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import "../../../../Ryoku/Ui/Singletons"
-import Quickshell
 import "../../../../services"
+import "../../barstyles/nomarchy/plugins/panels/clock" as ClockPlugin
 
-// The one timer-driven widget: a SystemClock ticks the readout. Horizontal
-// bars show HH:mm on one line, vertical bars stack the hour and minute.
-// Clicking opens the calendar card, as the reference bar's clock does.
+// The rail's clock chip is the vendored clock plugin widget — the same code
+// the reference bar mounts, unmodified. The widget owns its calendar: the
+// click toggles the panel, which anchors to this chip; the rail supplies the
+// bar scope the plugin is written against (BarWidgetHost.railBar).
 Item {
     id: root
 
     required property string edge
     required property real scale
+    property var railBar: null
 
+    // Kept for the host's Connections. The chip no longer asks the frame for
+    // a menu: the vendored widget opens its own panel.
     signal menuRequested(string id, rect ownerRect)
 
-    readonly property bool horizontal: edge === "top" || edge === "bottom"
-    readonly property bool format24h: TimeFormat.is24h
+    readonly property bool vertical: edge === "left" || edge === "right"
 
-    implicitWidth: btn.implicitWidth
-    implicitHeight: btn.implicitHeight
+    implicitWidth: root.vertical && root.railBar ? root.railBar.barSize : chip.implicitWidth
+    implicitHeight: root.vertical ? chip.implicitHeight
+        : (root.railBar ? root.railBar.barSize : chip.implicitHeight)
 
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
-
-    function timeText() {
-        const d = clock.date;
-        const h = d.getHours();
-        const shown = format24h ? h : ((h % 12) || 12);
-        const hh = ("0" + shown).slice(-2);
-        const mm = ("0" + d.getMinutes()).slice(-2);
-        const custom = String(Config.barClockFormat || "").trim();
-        if (root.horizontal && custom.length > 0)
-            return I18n.tr(Qt.formatDateTime(d, custom));
-        return horizontal ? TimeFormat.format(d) : (hh + "\n" + mm);
-    }
-
-    RailButton {
-        id: btn
-        anchors.centerIn: parent
-        edge: root.edge
-        scale: root.scale
-        label: root.timeText()
-        labelSize: 13
-        labelLineHeight: 17.2
-        interactive: true
-        onClicked: root.menuRequested("clock", Qt.rect(0, 0, btn.width, btn.height))
+    ClockPlugin.BarWidget {
+        id: chip
+        width: root.vertical ? parent.width : chip.implicitWidth
+        height: root.vertical ? chip.implicitHeight : parent.height
+        bar: root.railBar
+        // The chip keeps the session's clock format; right-click still walks
+        // the widget's own format ring.
+        settings: {
+            const format = String(Config.barClockFormat || "").trim();
+            return format.length > 0 ? { format: format } : ({});
+        }
     }
 }

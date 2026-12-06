@@ -1,37 +1,35 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
-import "../../../../services"
+import "../../barstyles/nomarchy/plugins/panels/monitor" as MonitorPlugin
 
-// Display brightness: a glyph that takes a hover wheel, the same gesture the
-// audio widgets use. The number in the tooltip-free bar stays out of the way,
-// since brightness is adjusted by feel rather than read.
+// The rail's display chip is the vendored monitor plugin's own bar-widget
+// entry point — its manifest points barWidget at Panel.qml, which carries
+// the glyph, the hover-wheel brightness and the panel. The same code the
+// reference bar mounts, unmodified; the rail supplies the bar scope the
+// plugin is written against (BarWidgetHost.railBar).
 Item {
     id: root
 
     required property string edge
     required property real scale
-    // The host relays this to the frame menu, which hosts the vendored monitor
-    // panel. Without a signal the chip was a dead button: scroll-only, nothing
-    // to click.
+    property var railBar: null
+
+    // Kept for the host's Connections. The chip no longer asks the frame for
+    // a menu: the vendored widget opens its own panel.
     signal menuRequested(string id, rect ownerRect)
 
-    implicitWidth: btn.implicitWidth
-    implicitHeight: btn.implicitHeight
+    readonly property bool vertical: edge === "left" || edge === "right"
 
-    function nudge(delta) {
-        Quickshell.execDetached(["kestrel-brightness-display", (delta > 0 ? "+5%" : "5%-")]);
-    }
+    implicitWidth: root.vertical && root.railBar ? root.railBar.barSize : chip.implicitWidth
+    implicitHeight: root.vertical ? chip.implicitHeight
+        : (root.railBar ? root.railBar.barSize : chip.implicitHeight)
 
-    RailButton {
-        id: btn
-        anchors.centerIn: parent
-        edge: root.edge
-        scale: root.scale
-        icon: "video-display"
-        scrollable: true
-        onScrolled: delta => root.nudge(delta)
-        onClicked: root.menuRequested("display", Qt.rect(0, 0, btn.width, btn.height))
+    MonitorPlugin.Panel {
+        id: chip
+        width: root.vertical ? parent.width : chip.implicitWidth
+        height: root.vertical ? chip.implicitHeight : parent.height
+        bar: root.railBar
+        settings: ({})
     }
 }
