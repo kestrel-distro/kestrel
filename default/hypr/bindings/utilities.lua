@@ -97,7 +97,7 @@ o.bind("SUPER + CTRL + ALT + W", "Toggle weather", "kestrel-notification-weather
 o.bind("SUPER + SHIFT + CTRL + A", "Agent", "kestrel-agent --pick")
 o.bind("SUPER + CTRL + A", "Audio", { panel = "kestrel.audio" })
 o.bind("SUPER + CTRL + B", "Bluetooth", { panel = "kestrel.bluetooth" })
-o.bind("SUPER + CTRL + D", "Display", { panel = "kestrel.monitor" })
+o.bind("SUPER + CTRL + D", "Display", { panel = "kestrel.display" })
 o.bind("SUPER + CTRL + ALT + D", "Calendar", { panel = "kestrel.clock" })
 o.bind("SUPER + CTRL + ALT + E", "World clock", { panel = "kestrel.elsewhen" })
 o.bind("SUPER + CTRL + W", "Network", { panel = "kestrel.network" })
