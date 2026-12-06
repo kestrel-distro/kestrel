@@ -58,7 +58,12 @@ Item {
         watchChanges: true
         printErrors: false
         onLoaded: root.stillText = text()
-        onFileChanged: root.stillText = text()
+        // A file-changed event hands back the CACHED first read: text() only
+        // loads while the view is unprepared, so without an explicit reload
+        // the painted still stays frozen at whatever the file said when the
+        // shell started. Reload and let onLoaded pick up the new content,
+        // the same recovery Config.qml's shell.json view uses.
+        onFileChanged: still.reload()
         Component.onCompleted: root.stillText = text()
     }
 

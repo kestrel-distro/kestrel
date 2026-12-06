@@ -158,14 +158,26 @@ PY
 
 # The shell paints a still from the theme while no wallpaper daemon runs.
 theme_dir="$(dirname "$THEME_COLORS")"
+# The theme switch resolves the chosen background (a remembered pick or the
+# first file) into the current/background symlink before this runs, so the
+# painted still must follow that link: globbing the theme's first file here
+# would repaint a theme's default over a background the user had picked with
+# it. The glob stays as the fallback for a link pointing outside the theme.
+current_link="$HOME/.local/state/kestrel/current/background"
 still=""
-for candidate in "$theme_dir"/backgrounds/*.jpg "$theme_dir"/backgrounds/*.jpeg \
-  "$theme_dir"/backgrounds/*.png "$theme_dir"/backgrounds/*.webp; do
-  if [[ -f $candidate ]]; then
-    still=$candidate
-    break
-  fi
-done
+linked_still=$(readlink -f "$current_link" 2>/dev/null || true)
+if [[ -f $linked_still && $linked_still =~ \.(jpg|jpeg|png|webp)$ ]]; then
+  still=$linked_still
+fi
+if [[ -z $still ]]; then
+  for candidate in "$theme_dir"/backgrounds/*.jpg "$theme_dir"/backgrounds/*.jpeg \
+    "$theme_dir"/backgrounds/*.png "$theme_dir"/backgrounds/*.webp; do
+    if [[ -f $candidate ]]; then
+      still=$candidate
+      break
+    fi
+  done
+fi
 if [[ -n $still ]]; then
   # Shell config dir, not a ryoku/ inside it: the FileView that paints this
   # still reads <config>/ryoku/wallpaper, and a nested path left the desktop

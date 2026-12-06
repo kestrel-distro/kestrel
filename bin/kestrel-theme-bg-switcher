@@ -8,7 +8,44 @@
 theme_name=$(cat "$HOME/.local/state/kestrel/current/theme.name" 2>/dev/null)
 current_background=$(readlink -f "$HOME/.local/state/kestrel/current/background" 2>/dev/null)
 
-kestrel-menu-images \
-  --selected "$current_background" \
-  "$HOME/.local/state/kestrel/current/theme/backgrounds" \
-  "$HOME/.config/kestrel/backgrounds/$theme_name"
+# The picker is the image selector when the session shell provides one. The
+# image-selector IPC belongs to the bar style that ships the visual picker, so
+# a session without it offers the same list through the text menu instead of
+# failing silently -- the same fallback the theme switcher uses.
+term_menu() {
+  local names=() paths=() path name index picked
+  for dir in "$HOME/.config/kestrel/backgrounds/$theme_name" \
+    "$HOME/.local/state/kestrel/current/theme/backgrounds"; do
+    [[ -d $dir ]] || continue
+    while IFS= read -r -d '' path; do
+      name=${path##*/}
+      name=${name%.*}
+      for index in "${!names[@]}"; do
+        [[ ${names[$index]} == "$name" ]] && continue 2
+      done
+      names+=("$name")
+      paths+=("$path")
+    done < <(find -L "$dir" -maxdepth 1 -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \
+         -o -iname '*.mp4' -o -iname '*.m4v' -o -iname '*.mov' -o -iname '*.webm' -o -iname '*.mkv' -o -iname '*.avi' \) \
+      -print0 2>/dev/null | sort -z)
+  done
+  ((${#names[@]} > 0)) || return 1
+  picked=$(kestrel-menu-select "Background" "${names[@]}") || return 1
+  for index in "${!names[@]}"; do
+    if [[ ${names[$index]} == "$picked" ]]; then
+      printf '%s\n' "${paths[$index]}"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ! selected=$(kestrel-menu-images \
+    --selected "$current_background" \
+    "$HOME/.local/state/kestrel/current/theme/backgrounds" \
+    "$HOME/.config/kestrel/backgrounds/$theme_name"); then
+  selected=$(term_menu) || exit 1
+fi
+
+[[ -n $selected ]] && printf '%s\n' "$selected"
