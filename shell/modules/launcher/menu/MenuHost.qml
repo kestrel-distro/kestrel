@@ -72,11 +72,17 @@ PanelWindow {
     // usually empty; the request is honoured once the file has loaded.
     property bool pendingOpen: false
 
+    // A plain open (super+D, the bar logo) writes no request file, so its read
+    // fails: that is a settled empty request, not a pending one. Without this
+    // flag the open waited for onLoadedChanged, which never fires for a file
+    // that does not exist, and the mapped surface sat invisible forever.
+    property bool requestAbsent: false
+
     function openRequested() {
         if (!root.pendingOpen)
             return;
         const text = String(requestFile.text() || "").trim();
-        if (text.length === 0 && !requestFile.loaded)
+        if (text.length === 0 && !requestFile.loaded && !root.requestAbsent)
             return;
         root.pendingOpen = false;
         if (text.length > 0 && text.charAt(0) === "{") {
@@ -101,15 +107,23 @@ PanelWindow {
                 requestFile.setText("");
             }
         }
+        // The absent request file fails its read instead of loading: resume
+        // the open from there, exactly as a loaded-empty file would.
+        function onLoadFailed() {
+            root.requestAbsent = true;
+            root.openRequested();
+        }
     }
 
     onActiveChanged: {
         if (root.active) {
             root.pendingOpen = true;
+            root.requestAbsent = false;
             requestFile.reload();
             root.openRequested();
         } else {
             root.pendingOpen = false;
+            root.requestAbsent = false;
             menu.close();
         }
     }
