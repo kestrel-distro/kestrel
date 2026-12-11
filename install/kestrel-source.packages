@@ -13,7 +13,6 @@ linux-kestrel=https://github.com/kestrel-distro/kernel
 # PKGBUILD in the cloned repo at subdir. These build before their consumers.
 hyprutils-kestrel=https://github.com/kestrel-distro/desktop#packaging/hyprutils
 hyprlang-kestrel=https://github.com/kestrel-distro/desktop#packaging/hyprlang
-hyprgraphics-kestrel=https://github.com/kestrel-distro/desktop#packaging/hyprgraphics
 hyprcursor-kestrel=https://github.com/kestrel-distro/desktop#packaging/hyprcursor
 hyprwire-kestrel=https://github.com/kestrel-distro/desktop#packaging/hyprwire
 aquamarine-kestrel=https://github.com/kestrel-distro/desktop#packaging/aquamarine
