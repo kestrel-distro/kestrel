@@ -21,6 +21,7 @@ Singleton {
 
     property int reclaims: 0
     property real reclaimedMb: 0
+    property bool requestWritten: false
 
     function reclaim(reason, force) {
         if (!force && !root.eligible)
@@ -29,17 +30,22 @@ Singleton {
         // Older quickshell builds have no memory bridge; the shell must keep
         // running against them instead of throwing on every idle.
         if (typeof Quickshell.reclaimMemory !== "function")
-            return;
+            return 0;
 
         // Ask the compositor to page its own heap out; it cannot be reached
-        // from here, and a control file is the agreed channel.
-        Quickshell.execDetached(["sh", "-c",
-            "mkdir -p \"$XDG_RUNTIME_DIR/kestrel\" && : > \"$XDG_RUNTIME_DIR/kestrel/reclaim-request\""]);
+        // from here, and a control file is the agreed channel. Write it once
+        // per session; the compositor polls/triggers off its presence.
+        if (!root.requestWritten) {
+            root.requestWritten = true;
+            Quickshell.execDetached(["sh", "-c",
+                "mkdir -p \"$XDG_RUNTIME_DIR/kestrel\" && : > \"$XDG_RUNTIME_DIR/kestrel/reclaim-request\""]);
+        }
 
+        gc();
         const bytes = Quickshell.reclaimMemory();
         if (bytes > 0) {
             root.reclaims++;
-            root.reclaimedMb = bytes / 1048576;
+            root.reclaimedMb += bytes / 1048576;
             Quickshell.trimMemory();
         }
         return bytes;

@@ -203,18 +203,21 @@ place() {
 PLACED_PID=""
 PLACED_CLASS=""
 
-# Reclaim background browser memory only under real pressure. PSI gates it so
-# an idle session pays nothing; /proc/pressure/memory is world-readable.
+# Reclaim background browser memory only under real pressure. Prefer the
+# background cgroup's own PSI (memory.pressure) so pressure caused by other
+# classes does not punish the browser; fall back to global PSI.
 maybe_reclaim() {
   (( SECONDS - LAST_RECLAIM < RECLAIM_EVERY )) && return 0
   LAST_RECLAIM=$SECONDS
-  local avg bg
-  avg="$(awk '/^some/ { for (i = 1; i <= NF; i++) if ($i ~ /^avg60=/) { sub(/avg60=/, "", $i); print $i } }' \
-    /proc/pressure/memory 2>/dev/null)"
-  [[ -n $avg ]] || return 0
-  awk -v a="$avg" -v t="$RECLAIM_PSI" 'BEGIN { exit !(a > t) }' || return 0
+  local avg bg psi_file
   bg="$(class_dir browser)/background"
   [[ -d $bg && -s "$bg/cgroup.procs" ]] || return 0
+  psi_file=/proc/pressure/memory
+  [[ -r $bg/memory.pressure ]] && psi_file="$bg/memory.pressure"
+  avg="$(awk '/^some/ { for (i = 1; i <= NF; i++) if ($i ~ /^avg60=/) { sub(/avg60=/, "", $i); print $i } }' \
+    "$psi_file" 2>/dev/null)"
+  [[ -n $avg ]] || return 0
+  awk -v a="$avg" -v t="$RECLAIM_PSI" 'BEGIN { exit !(a > t) }' || return 0
   printf '%s' "$RECLAIM_BYTES" >"$bg/memory.reclaim" 2>/dev/null || true
 }
 LAST_RECLAIM=0

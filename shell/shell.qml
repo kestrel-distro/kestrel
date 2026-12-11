@@ -6,6 +6,8 @@
 // when switching menu pages, so this matches the pill's proven render setup.
 //@ pragma DefaultEnv QSG_RENDER_LOOP=threaded
 //@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=1
+//@ pragma NativeTextRendering
+//@ pragma DefaultEnv QSG_NO_DEPTH_BUFFER=1
 //@ pragma DefaultEnv QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000
 pragma ComponentBehavior: Bound
 
@@ -457,7 +459,9 @@ ShellRoot {
             // signal, kept across the flow's pauses, dropped 20 s after it ends.
             LazyLoader {
                 id: osdVolumeLoader
-                activeAsync: root.warm >= 1
+                property bool seen: false
+                activeAsync: seen
+                Connections { target: OsdFeed; function onVolumeRequested() { osdVolumeLoader.seen = true; } }
                 OsdWindow {
                     modelData: perScreen.modelData
                     kind: "volume"
@@ -465,7 +469,9 @@ ShellRoot {
             }
             LazyLoader {
                 id: osdMicLoader
-                activeAsync: root.warm >= 1
+                property bool seen: false
+                activeAsync: seen
+                Connections { target: OsdFeed; function onMicRequested() { osdMicLoader.seen = true; } }
                 OsdWindow {
                     modelData: perScreen.modelData
                     kind: "mic"
@@ -473,7 +479,13 @@ ShellRoot {
             }
             LazyLoader {
                 id: osdBrightnessLoader
-                activeAsync: root.warm >= 1
+                property bool seen: false
+                activeAsync: seen
+                Connections {
+                    target: OsdFeed
+                    function onBrightnessRequested() { osdBrightnessLoader.seen = true; }
+                    function onBrightnessSeqChanged() { if (OsdFeed.brightnessSeq > 0) osdBrightnessLoader.seen = true; }
+                }
                 OsdWindow {
                     modelData: perScreen.modelData
                     kind: "brightness"
@@ -481,14 +493,16 @@ ShellRoot {
             }
             LazyLoader {
                 id: osdKeyboardLoader
-                activeAsync: root.warm >= 1
+                property bool seen: false
+                activeAsync: seen
+                Connections { target: OsdFeed; function onKeyboardRequested() { osdKeyboardLoader.seen = true; } }
                 KeyboardOsdWindow {
                     modelData: perScreen.modelData
                 }
             }
             LazyLoader {
                 id: notifsLoader
-                activeAsync: root.warm >= 1 || Notifs.popups.length > 0
+                activeAsync: Notifs.popups.length > 0
                 NotificationPopups {
                     modelData: perScreen.modelData
                 }

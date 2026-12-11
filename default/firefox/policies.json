@@ -38,7 +38,7 @@
         "Status": "default"
       },
       "browser.tabs.min_inactive_duration_before_unload": {
-        "Value": 3600000,
+        "Value": 1800000,
         "Status": "default"
       },
       "browser.preferences.defaultPerformanceSettings.enabled": {
@@ -49,12 +49,36 @@
         "Value": 4,
         "Status": "default"
       },
+      "dom.ipc.processCount.webIsolated": {
+        "Value": 2,
+        "Status": "default"
+      },
+      "dom.ipc.processPrelaunch.fission.number": {
+        "Value": 1,
+        "Status": "default"
+      },
+      "browser.tabs.remote.warmup.enabled": {
+        "Value": false,
+        "Status": "default"
+      },
+      "media.memory_caches_combined_limit_kb": {
+        "Value": 65536,
+        "Status": "default"
+      },
+      "media.memory_caches_combined_limit_pc_sysmem": {
+        "Value": 1,
+        "Status": "default"
+      },
+      "gfx.content.skia-font-cache-size": {
+        "Value": 2,
+        "Status": "default"
+      },
       "browser.cache.memory.capacity": {
-        "Value": 131072,
+        "Value": 32768,
         "Status": "default"
       },
       "browser.sessionhistory.max_total_viewers": {
-        "Value": 4,
+        "Value": 1,
         "Status": "default"
       }
     }

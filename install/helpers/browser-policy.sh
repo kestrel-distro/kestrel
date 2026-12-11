@@ -26,6 +26,7 @@ BROWSER_POLICY_PARENT_DIRS=(
 
 BROWSER_POLICY_FIREFOX_DIRS=(
   /usr/lib/firefox/distribution
+  /opt/zen-browser-bin/distribution
   /opt/zen-browser/distribution
 )
 
@@ -165,4 +166,20 @@ browser_policy_setup_firefox_distribution() {
   browser_policy_setup_parent "$distribution_dir"
   browser_policy_purge_dir "$distribution_dir"
   browser_policy_install_firefox_policies "$distribution_dir" "$policies"
+  browser_policy_install_firefox_autoconfig "$(dirname "$distribution_dir")"
+}
+
+# Autoconfig prefs (image.*, javascript.*, memory.*, zen.*) cannot be set via
+# policies.json; they need mozilla.cfg + defaults/pref/config.js in the app dir.
+browser_policy_install_firefox_autoconfig() {
+  local app_dir=$1
+  local cfg=${2:-$KESTREL_PATH/default/firefox/mozilla.cfg}
+  [[ -d $app_dir && -f $cfg ]] || return 0
+  as_root install -m 644 -o root -g root -T "$cfg" "$app_dir/mozilla.cfg"
+  as_root install -d -m 0755 -o root -g root "$app_dir/defaults/pref"
+  as_root install -m 644 -o root -g root /dev/stdin "$app_dir/defaults/pref/config.js" <<'EOF'
+// Kestrel autoconfig loader; real prefs live in mozilla.cfg beside the binary.
+pref("general.config.filename", "mozilla.cfg");
+pref("general.config.obscure_value", 0);
+EOF
 }

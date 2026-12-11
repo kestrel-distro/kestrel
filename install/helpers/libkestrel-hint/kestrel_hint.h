@@ -29,6 +29,22 @@
  * stale hint is treated as "no hint", never as a match). */
 #define KESTREL_HINT_MAX 1024u
 
+/* Packed hint layout (all values <= KESTREL_HINT_MAX, kernel treats the
+ * hint as opaque). Legacy hint 1 stays valid: class 1, urgency 0.
+ *   bits 0..2  class: 0 none, 1 latency (compositor/shell/render),
+ *              2 throughput, 3 background
+ *   bits 3..5  urgency 0..7 (7 = act now, e.g. mid-frame render thread)
+ *   bit  9     reclaim-eligible (broker/DAMON may page this task out)
+ */
+#define KESTREL_HINT_CLASS(h) ((h) & 7u)
+#define KESTREL_HINT_URGENCY(h) (((h) >> 3) & 7u)
+#define KESTREL_HINT_RECLAIM(h) ((h) & 512u)
+#define KESTREL_HINT_PACK(cls, urg, reclaim) \
+	(((uint32_t)(cls) & 7u) | (((uint32_t)(urg) & 7u) << 3) | ((reclaim) ? 512u : 0u))
+#define KESTREL_HINT_LATENCY KESTREL_HINT_PACK(1, 0, 0) /* == legacy 1 */
+#define KESTREL_HINT_RENDER KESTREL_HINT_PACK(1, 7, 0)
+#define KESTREL_HINT_BACKGROUND KESTREL_HINT_PACK(3, 0, 1)
+
 /* struct sched_attr with the Kestrel extension appended. size must always be
  * set to sizeof(struct kestrel_sched_attr) by callers. */
 struct kestrel_sched_attr {
