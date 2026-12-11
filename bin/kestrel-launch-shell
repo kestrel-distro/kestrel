@@ -48,6 +48,18 @@ run_shell() {
   local render_env=()
   if software_gl; then
     render_env=(QSG_RHI_BACKEND=software QT_QUICK_BACKEND=software)
+  elif [[ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json ]]; then
+    # glvnd probes every installed EGL vendor at startup. On a Mesa device
+    # (Intel/AMD/virtio) with the NVIDIA stack also installed, that pulls in
+    # libEGL_nvidia + friends the shell never draws through (~20-45 MB PSS
+    # measured). Pin Mesa; an NVIDIA primary GPU keeps the default probe.
+    local node driver
+    for node in /sys/class/drm/renderD*/device/driver; do
+      [[ -e $node ]] || continue
+      driver=$(basename "$(readlink -f "$node")")
+      [[ $driver == nvidia ]] && break
+      render_env=(__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json)
+    done
   fi
 
   KESTREL_STARTUP_BACKGROUND="$startup_background" QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QSG_NO_DEPTH_BUFFER=1 QSG_RENDER_LOOP=basic QML_DISABLE_DISK_CACHE=1 "${render_env[@]}" \
