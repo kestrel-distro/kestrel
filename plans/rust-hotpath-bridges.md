@@ -50,11 +50,11 @@ Not hot: idle rendering (basic loop), fonts (~6 MB), JIT (0), QML disk cache (ne
   Replaces `cat` forks, FileView timers, UPower polls where sysfs is authoritative.
 - Acceptance: replaces ≥3 pollers; wakeups only on PSI threshold or 1 Hz tick.
 
-### 4. Watcher consolidation (Rust, inotify)
+### 4. Watcher consolidation (Rust, inotify) — DEFERRED: in-guest Kestrel session has no inotifywait (that was host Omarchy shell); QS FileView is already inotify-backed in-process, so a daemon would duplicate it. Revisit if a second consumer appears.
 - One inotify fd for config/theme/icon dirs replacing `inotifywait -r` + per-service
   FileView polling.
 
-### 5. Reclaim bridge (Rust, in-process cdylib)
+### 5. Reclaim bridge (Rust) — DONE as daemon port (`tools/kestrel-reclaim`); VM: bug-compatible EPERM with C original under scope1/runuser (dumpable), deployment needs CAP_SYS_NICE ambient or in-process QS reclaim (already shipped in Memory.hpp)
 - Replace smaps text-parse with `/proc/self/maps` + `/proc/self/pagemap` binary reads
   (pread; io_uring optional) to select anon ranges for `MADV_PAGEOUT`; keep jemalloc purge.
 - Acceptance: reclaim cycle CPU measured lower in VM; same bytes paged out.

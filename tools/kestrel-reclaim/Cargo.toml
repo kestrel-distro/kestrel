@@ -1,0 +1,9 @@
+[package]
+name = "kestrel-reclaim"
+version = "0.1.0"
+edition = "2021"
+description = "Page out cold heap of idle desktop processes (Rust port of the C kestrel-reclaim)"
+license = "GPL-2.0-only"
+
+[profile.release]
+opt-level = 2
