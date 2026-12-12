@@ -62,3 +62,24 @@ imports-only shell is ~94 MB hardware-equivalent (~195 MB combined), and
 that shell has no services at all. 170 MB requires QS at empty-shell size;
 not reachable while Frame/Desktop/Wallpaper instantiate. Realistic
 deferral outcome: ~250–300 MB combined hardware with surfaces alive.
+
+## Desktop internals bisect (iso36–38, same harness, baseline ~411 MB)
+
+| Desktop variant | PSS | Delta |
+|---|---|---|
+| widgetsEnabled:false | 404.4 | −4 MB |
+| − stage-head (viz grips/outlines, glass Image, StageSelection, MouseAreas, guides) | 411.7 | 0 |
+| − plugin/viz Repeaters (1395–1769) | 388.9 | −22 MB |
+| − tail misc (shortcut drop, FadeLoader, DeckFrost, photo Item, StageDepthPick) | 411.6 | 0 |
+| − WallpaperMod.Backdrop (766) | 397.3 | −14 MB |
+| − StageBackdrop (807) | 411.4 | 0 |
+| − all wallpaper render (766+788+807) | 386.7 | −25 MB |
+
+Verdict: Desktop's ~114 MB is mostly *visible content* — enabled
+widgets/repeaters (−26 MB combined when removed) and its own wallpaper
+rendering (−25 MB, duplicating the Wallpaper surface's decode) — plus
+~60 MB unaccounted PanelWindow/root-binding surface cost. There is no
+large block of idle-only edit chrome to gate: the stage-head and tail
+machinery measure 0. The one real structural win available is removing
+Desktop's duplicate wallpaper render and letting it composite over the
+Wallpaper surface — needs visual verification before landing.
