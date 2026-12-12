@@ -1,26 +1,32 @@
 # Maintainer: Kestrel <https://github.com/kestrel-distro>
 #
 # Packages kestrel-broker and the kestrel.slice class units from the payload
-# checkout. No build step: the broker is a shell script and the slices are
-# systemd user units.
+# checkout. The broker is the Rust daemon in tools/kestrel-broker (std-only);
+# bin/kestrel-broker (bash) is kept in-tree as the reference implementation.
 
 pkgname=kestrel-broker
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Place desktop apps into Kestrel resource classes for scx_kestrel"
-arch=(any)
+arch=(x86_64)
 url="https://github.com/kestrel-distro/kestrel"
 license=(GPL-2.0-only)
-depends=(jq socat)
+depends=(glibc)
 optdepends=("hyprland: window focus events")
-makedepends=()
+makedepends=(cargo rust)
 source=()
 sha256sums=()
+
+build() {
+    cd "${startdir}/../../tools/kestrel-broker"
+    cargo build --release --locked 2>/dev/null || cargo build --release
+}
 
 package() {
     cd "${startdir}/../.."
 
-    install -Dm755 bin/kestrel-broker "$pkgdir/usr/bin/kestrel-broker"
+    install -Dm755 tools/kestrel-broker/target/release/kestrel-broker \
+        "$pkgdir/usr/bin/kestrel-broker"
 
     local u
     for u in kestrel.slice kestrel-desktop.slice kestrel-term.slice \

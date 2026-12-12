@@ -1,0 +1,9 @@
+[package]
+name = "kestrel-broker"
+version = "1.0.0"
+edition = "2021"
+description = "Place desktop apps into Kestrel resource classes (Rust port of the bash broker)"
+license = "GPL-2.0-only"
+
+[profile.release]
+opt-level = 2

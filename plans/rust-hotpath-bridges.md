@@ -25,7 +25,7 @@ Not hot: idle rendering (basic loop), fonts (~6 MB), JIT (0), QML disk cache (ne
 
 ## Bridges, ranked
 
-### 1. Workspace bridge daemon (Rust, std-only) — IN PROGRESS
+### 1. Workspace bridge daemon (Rust, std-only) — DONE (`tools/kestrel-workspace-bridge`, VM: 0 forks/10s, focus 7ms, PSS 628 kB; QS integration 0 hyprctl forks/10s)
 - Subscribes Hyprland `.socket2.sock` once; maintains {focused workspace, occupied set,
   addr→workspace map} from `workspace>>`, `createwindow>>`, `closewindow>>`,
   `destroywindow>>`, `focusedmon>>`; initial sync via `.socket.sock`
@@ -38,7 +38,7 @@ Not hot: idle rendering (basic loop), fonts (~6 MB), JIT (0), QML disk cache (ne
 - Acceptance: 0 forks/s steady-state in VM measurement; state updates <50 ms after
   `hyprctl dispatch workspace` in guest; unit + fake-socket integration tests pass.
 
-### 2. Broker daemon (Rust)
+### 2. Broker daemon (Rust) — DONE (`tools/kestrel-broker`, VM-verified: correct dry-run moves, PSS 427 kB, no fork/exec in steady state; packaging/kestrel-broker now builds the Rust binary)
 - Replaces bash broker: socket2 events (no socat, no poll), cgroup v2 writes
   (`memory.high`, `memory.reclaim`, `cpu.weight`, `cgroup.procs`), `pidfd_open` exit
   tracking, `sched_setattr` hints. Acceptance: 0 forks/s steady-state; class placement
