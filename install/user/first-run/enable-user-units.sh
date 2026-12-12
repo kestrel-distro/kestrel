@@ -21,4 +21,5 @@ systemctl --user enable --now \
   kestrel-slices.service \
   kestrel-broker.service \
   kestrel-workspace-bridge.service \
-  kestrel-sysstat.service
+  kestrel-sysstat.service \
+  kestrel-watch.service

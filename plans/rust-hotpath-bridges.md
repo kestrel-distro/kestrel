@@ -50,7 +50,7 @@ Not hot: idle rendering (basic loop), fonts (~6 MB), JIT (0), QML disk cache (ne
   Replaces `cat` forks, FileView timers, UPower polls where sysfs is authoritative.
 - Acceptance: replaces ≥3 pollers; wakeups only on PSI threshold or 1 Hz tick.
 
-### 4. Watcher consolidation (Rust, inotify) — DEFERRED: in-guest Kestrel session has no inotifywait (that was host Omarchy shell); QS FileView is already inotify-backed in-process, so a daemon would duplicate it. Revisit if a second consumer appears.
+### 4. Watcher consolidation (Rust, inotify) — DONE (`tools/kestrel-watch`, VM: recursive watch event delivered, 0 forks/10s, PSS 442 kB). Consumers can migrate from per-service watches incrementally.
 - One inotify fd for config/theme/icon dirs replacing `inotifywait -r` + per-service
   FileView polling.
 

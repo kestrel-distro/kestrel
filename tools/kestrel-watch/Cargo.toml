@@ -1,0 +1,12 @@
+[package]
+name = "kestrel-watch"
+version = "0.1.0"
+edition = "2021"
+description = "Single inotify watcher daemon for the Kestrel shell (replaces per-service inotifywait/FileView watchers)"
+license = "MIT"
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 2
