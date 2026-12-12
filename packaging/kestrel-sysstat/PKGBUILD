@@ -1,0 +1,29 @@
+# Maintainer: Kestrel <https://github.com/kestrel-distro>
+#
+# Packages kestrel-sysstat from the payload checkout's
+# tools/kestrel-sysstat crate (std-only Rust, no dependencies).
+
+pkgname=kestrel-sysstat
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Single procfs/PSI/sysfs sampler for the Kestrel shell"
+arch=(x86_64)
+url="https://github.com/kestrel-distro/kestrel"
+license=(MIT)
+depends=(glibc)
+makedepends=(cargo rust)
+source=()
+sha256sums=()
+
+build() {
+    cd "${startdir}/../../tools/kestrel-sysstat"
+    cargo build --release --locked 2>/dev/null || cargo build --release
+}
+
+package() {
+    cd "${startdir}/../.."
+    install -Dm755 tools/kestrel-sysstat/target/release/kestrel-sysstat \
+        "$pkgdir/usr/bin/kestrel-sysstat"
+    install -Dm644 default/systemd/user/kestrel-sysstat.service \
+        "$pkgdir/usr/lib/systemd/user/kestrel-sysstat.service"
+}

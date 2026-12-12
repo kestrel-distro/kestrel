@@ -39,6 +39,23 @@ Item {
         root.lastIdle = idle;
     }
 
+    // Primary source: kestrel-sysstat (one sampler for the whole shell).
+    // The `cat` fork below is only the fallback when it is not running.
+    Socket {
+        id: sysstat
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kestrel-sysstat.sock"
+        connected: true
+        parser: SplitParser {
+            onRead: message => {
+                try {
+                    const s = JSON.parse(message);
+                    if (s.cpu !== undefined)
+                        root.load = Number(s.cpu);
+                } catch (e) { /* keep last good sample */ }
+            }
+        }
+    }
+
     Process {
         id: stat
         command: ["cat", "/proc/stat"]
@@ -50,7 +67,7 @@ Item {
 
     Timer {
         interval: 2000
-        running: true
+        running: !sysstat.connected
         repeat: true
         triggeredOnStart: true
         onTriggered: stat.running = true

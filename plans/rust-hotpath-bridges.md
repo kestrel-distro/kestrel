@@ -44,7 +44,7 @@ Not hot: idle rendering (basic loop), fonts (~6 MB), JIT (0), QML disk cache (ne
   tracking, `sched_setattr` hints. Acceptance: 0 forks/s steady-state; class placement
   latency ≤ bash version; `kestrel-broker --once` parity.
 
-### 3. Procfs/PSI/sysfs sampler (Rust)
+### 3. Procfs/PSI/sysfs sampler (Rust) — DONE (`tools/kestrel-sysstat`, VM: real samples, 0 forks/10s, PSS 431 kB; RailCpu wired with cat fallback)
 - One sampler: `/proc/stat`, `/proc/meminfo`, `/sys/class/thermal/*`,
   `/sys/class/power_supply/*`; PSI via poll on `/proc/pressure/{cpu,io,memory}`.
   Replaces `cat` forks, FileView timers, UPower polls where sysfs is authoritative.

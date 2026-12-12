@@ -1,0 +1,9 @@
+[package]
+name = "kestrel-sysstat"
+version = "0.1.0"
+edition = "2021"
+description = "Single procfs/PSI/sysfs sampler for the Kestrel shell (replaces per-widget cat forks and FileView polling)"
+license = "MIT"
+
+[profile.release]
+opt-level = 2
