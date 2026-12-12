@@ -9,9 +9,9 @@ import "../../../../services"
 // any live workspace up to 10 appended, the focused one filled with the accent,
 // occupied ones at full ink and empty ones dimmed. Click focuses.
 //
-// State comes straight from `hyprctl`, polled once a second: the shell's own
-// workspace bridge is socket-fed and reports nothing on a session without that
-// daemon, which left every numeral unlit.
+// State normally comes from kestrel-workspace-bridge (one socket2
+// subscription, no forks). The hyprctl poll below is only the fallback
+// for a session where the bridge is not running.
 Item {
     id: root
 
@@ -44,6 +44,11 @@ Item {
     function focus(id) {
         // The session dispatches through Hyprland's Lua bridge, the same
         // call the host bar makes.
+        if (bridge.connected) {
+            bridge.write(JSON.stringify({ focus: id }) + "\n");
+            bridge.flush();
+            return;
+        }
         focusProc.command = ["hyprctl", "dispatch",
             "hl.dsp.focus({ workspace = \"" + id + "\" })"];
         focusProc.running = true;
@@ -96,9 +101,26 @@ Item {
 
     Process { id: focusProc }
 
+    Socket {
+        id: bridge
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kestrel-workspace.sock"
+        connected: true
+        parser: SplitParser {
+            onRead: message => {
+                try {
+                    const s = JSON.parse(message);
+                    if (s.focused !== undefined)
+                        root.focusedId = Number(s.focused);
+                    if (Array.isArray(s.occupied))
+                        root.occupiedIds = s.occupied.map(Number);
+                } catch (e) { /* malformed frame keeps the last good state */ }
+            }
+        }
+    }
+
     Timer {
         interval: 1000
-        running: true
+        running: !bridge.connected
         repeat: true
         triggeredOnStart: true
         onTriggered: {

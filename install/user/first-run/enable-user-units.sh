@@ -19,4 +19,5 @@ systemctl --user enable --now \
   kestrel-fcitx5.service \
   kestrel-crash-watch.service \
   kestrel-slices.service \
-  kestrel-broker.service
+  kestrel-broker.service \
+  kestrel-workspace-bridge.service

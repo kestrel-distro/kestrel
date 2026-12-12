@@ -1,0 +1,9 @@
+[package]
+name = "kestrel-workspace-bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Socket-fed Hyprland workspace state bridge for the Kestrel shell (replaces hyprctl polling)"
+license = "MIT"
+
+[profile.release]
+opt-level = 2

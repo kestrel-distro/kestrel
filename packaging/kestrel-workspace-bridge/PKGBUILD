@@ -1,0 +1,29 @@
+# Maintainer: Kestrel <https://github.com/kestrel-distro>
+#
+# Packages kestrel-workspace-bridge from the payload checkout's
+# tools/kestrel-workspace-bridge crate (std-only Rust, no dependencies).
+
+pkgname=kestrel-workspace-bridge
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Socket-fed Hyprland workspace state bridge for the Kestrel shell"
+arch=(x86_64)
+url="https://github.com/kestrel-distro/kestrel"
+license=(MIT)
+depends=(glibc)
+makedepends=(cargo rust)
+source=()
+sha256sums=()
+
+build() {
+    cd "${startdir}/../../tools/kestrel-workspace-bridge"
+    cargo build --release --locked 2>/dev/null || cargo build --release
+}
+
+package() {
+    cd "${startdir}/../.."
+    install -Dm755 "tools/kestrel-workspace-bridge/target/release/kestrel-workspace-bridge" \
+        "$pkgdir/usr/bin/kestrel-workspace-bridge"
+    install -Dm644 default/systemd/user/kestrel-workspace-bridge.service \
+        "$pkgdir/usr/lib/systemd/user/kestrel-workspace-bridge.service"
+}
