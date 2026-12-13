@@ -67,22 +67,10 @@ Item {
         Component.onCompleted: root.stillText = text()
     }
 
-    // Kestrel port: paint the theme's still directly, since the wallpaper
-    // daemon that normally feeds the desktop backdrop is not shipped.
-    Image {
-        id: stillPainter
-        anchors.fill: parent
-        visible: frame.path.length === 0 && root.stillPath.length > 0
-        source: root.stillPath.length > 0 ? "file://" + root.stillPath : ""
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        cache: false
-        // Decode at the size actually painted: a 4K still on a 1080p output
-        // otherwise costs 33 MB of QImage per screen instead of 8.
-        sourceSize.width: root.screen ? root.screen.width : width
-        sourceSize.height: root.screen ? root.screen.height : height
-        z: -1
-    }
+    // No still painter here: this Item has no window and zero size, so an
+    // Image child would decode a full wallpaper yet paint nowhere. The
+    // desktop's Backdrop (modules/desktop) is the sole painter, fed by
+    // wallpaperUrl above.
     readonly property string fit: frame.fit
     // The reveal preset for the current revision (null = plain crossfade).
     readonly property var transition: frame.transition
