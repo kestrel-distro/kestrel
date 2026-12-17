@@ -21,6 +21,10 @@ qt6-base-kestrel=https://github.com/kestrel-distro/desktop#packaging/qt6-base
 # Lean desktop builds. Distinct package names that conflict with the Arch
 # packages, so Arch cannot overwrite them; they are served by the Kestrel
 # [kestrel] repository after install.
+#
+# Hyprland links the Lua bindings for Hyprtoolkit, so build them from source
+# against the Arch hyprtoolkit package instead of the AUR git closure.
+hyprtoolkit-lua=https://github.com/kestrel-distro/kestrel#packaging/hyprtoolkit-lua
 hyprland-kestrel=https://github.com/kestrel-distro/hyprland
 quickshell-kestrel=https://github.com/kestrel-distro/quickshell
 

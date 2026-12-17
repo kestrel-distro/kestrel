@@ -3,7 +3,6 @@
 # Format: <package>=<version>
 # snapshot Kestrel was audited against; the ISO builder installs these via
 # yay and records the resolved version.
-hyprtoolkit-lua-git=0.1.0.r0.g63cf20c-1
 intel-ipu7-camera-bin=r31.09ccd02-1
 lib32-nvidia-580xx-utils=580.178.04-1
 limine-mkinitcpio-hook=1.40.0-1

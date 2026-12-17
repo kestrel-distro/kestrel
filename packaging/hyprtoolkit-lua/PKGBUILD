@@ -1,0 +1,31 @@
+# Maintainer: Kestrel <https://github.com/kestrel-distro>
+#
+# Builds the Lua 5.5 bindings for Hyprtoolkit from upstream v0.1.0. The
+# library links the Arch hyprtoolkit package (not hyprtoolkit-git), so the
+# ISO builder installs it before hyprland-kestrel.
+
+pkgname=hyprtoolkit-lua
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Lua 5.5 bindings for Hyprtoolkit"
+arch=(x86_64)
+url="https://github.com/hyprwm/hyprtoolkit-lua"
+license=(BSD-3-Clause)
+depends=(hyprtoolkit lua libdrm)
+makedepends=(cmake ninja pkgconf gcc)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('d675782739034449df5e76e201b74038f149752c262b3c586abd6b59c80bf3c0')
+
+build() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    cmake -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_TESTING=OFF
+    cmake --build build
+}
+
+package() {
+    cd "${srcdir}/${pkgname}-${pkgver}"
+    DESTDIR="${pkgdir}" cmake --install build
+}
