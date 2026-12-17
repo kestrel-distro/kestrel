@@ -1,5 +1,7 @@
 {
   "policies": {
+    "DisableAppUpdate": true,
+    "DefaultSerialGuardSetting": 3,
     "Preferences": {
       "apz.overscroll.enabled": {
         "Value": true,
