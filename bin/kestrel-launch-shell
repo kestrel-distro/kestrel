@@ -62,8 +62,11 @@ run_shell() {
     done
   fi
 
+  # QT_QPA_PLATFORMTHEME=gtk3 (hypr/envs.lua, for GTK apps generally) costs
+  # quickshell ~22MB PSS in GTK platformtheme libs (guest A/B round 18);
+  # FileDialog falls back to Qt's builtin picker without it.
   KESTREL_STARTUP_BACKGROUND="$startup_background" QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1 QSG_NO_DEPTH_BUFFER=1 QSG_RENDER_LOOP=basic QML_DISABLE_DISK_CACHE=1 "${render_env[@]}" \
-    systemd-cat -t kestrel-shell -- quickshell -n -p "$KESTREL_PATH/shell" &
+    systemd-cat -t kestrel-shell -- env -u QT_QPA_PLATFORMTHEME quickshell -n -p "$KESTREL_PATH/shell" &
   shell_pid=$!
 
   local status
